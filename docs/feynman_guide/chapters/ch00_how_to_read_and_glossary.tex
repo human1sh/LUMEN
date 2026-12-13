@@ -1,32 +1,79 @@
 \chapter{How to Read This Book \& Plain-English Glossary}
 
 \begin{plainbox}
-If you can multiply two small numbers and read a map, you can understand every equation and every line of code in \texttt{LUMEN}. This book translates PyTorch, Rasterio, and satellite physics back into plain English—so you own the science behind every design choice.
+If you can multiply two small numbers and read a map, you can understand every equation and every line of code in \texttt{LUMEN}. This book translates PyTorch, Rasterio, and satellite physics back into plain English—so you own the science behind every design choice, whether you are presenting to the Nagpur Municipal Corporation or whiteboarding in a SpaceTech interview.
 \end{plainbox}
 
 \section{The Core Philosophy: Code in English, Enforce the Physics}
-Modern AI tools can write syntax in seconds, but they cannot decide \emph{what physical law must never be broken}. In \texttt{LUMEN}, every architectural choice comes from a simple physical rule:
+Modern AI coding tools can generate PyTorch boilerplate in seconds, but they cannot decide \emph{what physical law must never be broken} or \emph{what municipal question actually matters}. In \texttt{LUMEN}, every architectural choice comes from a simple physical rule:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Light cannot be invented out of thin air:} If a $384\,\text{m} \times 384\,\text{m}$ NASA VIIRS pixel measures $100$ units of radiance, the average of the $16 \times 16 = 256$ smaller $24\,\text{m}$ pixels inside it must still equal $100$.
   \item \textbf{Water and dense forests do not have streetlights:} Even when coarse satellite blur spills skyglow onto Ambazari Lake or Seminary Hills, the high-resolution map must suppress it.
-  \item \textbf{You cannot test a city you trained on:} To prove generalization, we train on Delhi NCR, Pune, Bengaluru, and Hyderabad, and hold Nagpur \textbf{100\% unseen}.
+  \item \textbf{You cannot test a city you trained on:} To prove generalization, we train on Delhi NCR, Pune, Bengaluru, and Hyderabad, and hold Nagpur \textbf{100\% unseen} during all training.
+  \item \textbf{Pixels must turn into street-level action:} A $24\,\text{m}$ heatmap is useless to an electrical engineer unless it becomes GPS coordinates, ranked NMC zones (SPMDI), and $5.0\,\text{m}$ LISS-4 pole-placement zooms.
 \end{enumerate}
 
-\section{Plain-English Glossary}
-\begin{table}[h!]
+\section{End-to-End Architecture at a Glance}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 0.9cm,
+  box/.style={rectangle, draw=PrimaryNavy, fill=SoftBg, rounded corners=4pt, minimum width=3.1cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, PrimaryNavy}
+]
+  \node[box] (viirs) {NASA VIIRS\\(\texttt{VNP46A4/A3}, $384\,\text{m}$)};
+  \node[box, below=0.9cm of viirs] (liss3) {ISRO LISS-3 BOA\\($24\,\text{m}$, G/R/NIR/SWIR)};
+  \node[box, right=1.1cm of $(viirs)!0.5!(liss3)$, fill=EOBg, draw=EOCyan] (unet) {Dual-Branch\\Physics U-Net\\($222{,}158$ params)};
+  \node[box, right=1.1cm of unet, fill=ToyBg, draw=ToyGreen] (hd) {24\,m HD-NTL\\($<0.3\%$ flux err)};
+  \node[box, below=0.9cm of hd, fill=PitfallBg, draw=WarnAmber] (nmc) {NMC SNO. 53 Audit\\SPMDI + Blackspots};
+
+  \draw[arrow] (viirs.east) -- ++(0.4,0) |- (unet.west);
+  \draw[arrow] (liss3.east) -- ++(0.4,0) |- (unet.west);
+  \draw[arrow] (unet) -- (hd);
+  \draw[arrow] (hd) -- (nmc);
+\end{tikzpicture}
+\caption{The \texttt{LUMEN} end-to-end pipeline: coarse NASA nighttime radiance and fine ISRO daytime optics fuse through a physics-constrained U-Net into $24\,\text{m}$ nightscapes and Nagpur municipal action lists.}
+\end{figure}
+
+\section{Repository Map: Where Every Idea Lives in Code}
+\begin{table}[H]
 \centering
 \small
 \begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
+\textbf{Module} & \textbf{CLI Stage} & \textbf{What It Does} \\
+\midrule
+\texttt{src/bhoonidhi.py} & \texttt{city} & Authenticates with ISRO Bhoonidhi STAC API, screens quicklooks for clouds, downloads LISS-3/LISS-4, computes \texttt{MNDWI}. \\
+\texttt{src/blackmarble.py} & \texttt{blackmarble} & Searches NASA CMR for \texttt{VNP46A4} (2018--2025) \& \texttt{VNP46A3} (Nov 2026) HDF5 granules and extracts UTM GeoTIFFs. \\
+\texttt{src/preprocessing.py} & \texttt{preprocess} & Scales ISRO BOA reflectance, computes \texttt{NDVI}/\texttt{MNDWI}, aligns to $384\,\text{m}$, builds leak-free $2\times 2$ macro-block splits. \\
+\texttt{src/baselines.py} & \texttt{baselines} & Implements Bicubic upsampling and Optical-Index weighted disaggregation. \\
+\texttt{src/physics.py} & \texttt{train} & Implements \texttt{PSFBlockForwardOperator} and the 5-term \texttt{PhysicsGuidedNTLLoss}. \\
+\texttt{src/model.py} & \texttt{train} & Defines \texttt{DualBranchPhysicsUNet} ($222{,}158$ parameters) and flux projection. \\
+\texttt{src/train\_multicity.py} & \texttt{train\_multicity} & Trains the 4-city pan-Indian model (Delhi, Pune, Bengaluru, Hyderabad) with Nagpur 100\% held out. \\
+\texttt{src/evaluate.py} & \texttt{eval} & Runs the 4-pillar benchmark + Wald's Protocol cross-scale validation. \\
+\texttt{src/export\_onnx.py} & \texttt{onnx} & Exports FP32 \& Dynamic INT8 ONNX models and benchmarks CPU latency/fidelity. \\
+\texttt{src/nmc\_audit.py} & \texttt{nmc\_audit} & Generates Nagpur's 8-year $24\,\text{m}$ HD-NTL stack, 10-zone benchmarks, and Top-20 dark-spots. \\
+\texttt{src/nmc\_safety\_trends.py} & \texttt{nmc\_trends} & Computes pixel-wise OLS trends, SPMDI ($0\text{--}100$), and 10 Traffic Police blackspot audits. \\
+\texttt{src/nmc\_liss4.py} & \texttt{nagpur\_liss4} & Repurposes $5.0\,\text{m}$ ISRO LISS-4 for street-level pole-placement zooms. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Plain-English Glossary}
+\begin{longtable}{@{}p{2.7cm}p{3.6cm}p{7.8cm}@{}}
+\toprule
 \textbf{Term} & \textbf{In LUMEN} & \textbf{Plain-English Meaning} \\
 \midrule
+\endhead
 \textbf{NTL} & NASA \texttt{VNP46A4/A3} & Nighttime Lights radiance ($\text{nW}\cdot\text{cm}^{-2}\cdot\text{sr}^{-1}$) measured around 1:30 AM local time. \\
 \textbf{LISS-3 BOA} & ISRO ResourceSat-2A & $24\,\text{m}$ optical imagery (Green, Red, NIR, SWIR) corrected to Bottom-Of-Atmosphere reflectance. \\
 \textbf{LISS-4 MX70} & ISRO ResourceSat-2A & $5.0\,\text{m}$ optical imagery (Green, Red, NIR) used for street-level engineering zooms. \\
 \textbf{MNDWI} & $(\text{G}-\text{SWIR})/(\text{G}+\text{SWIR})$ & Modified Normalized Difference Water Index; separates lakes/rivers from dark asphalt. \\
 \textbf{NDVI} & $(\text{NIR}-\text{R})/(\text{NIR}+\text{R})$ & Normalized Difference Vegetation Index; separates parks/trees from buildings. \\
 \textbf{PSF} & $\sigma = 1.5\,\text{px}$ & Point Spread Function: optical/atmospheric blur before the coarse sensor bins pixels. \\
+\textbf{Flux Error} & $|\bar{I}_{\text{pred}} - I_{\text{LR}}| / I_{\text{LR}}$ & How much total light was accidentally created or destroyed per $384\,\text{m}$ block. \\
+\textbf{Wald's Protocol} & $1.536\,\text{km} \to 384\,\text{m}$ & Degrading real $384\,\text{m}$ data by $4\times$ and super-resolving back to test against real ground truth. \\
 \textbf{SPMDI} & $0\text{--}100$ score & Streetlight Provisioning \& Maintenance Deficit Index across NMC's 10 zones. \\
+\textbf{ONNX INT8} & $290.2\,\text{KB}$ & Compressed 8-bit integer model for fast CPU inference on municipal laptops. \\
 \bottomrule
-\end{tabularx}
-\end{table}
+\end{longtable}

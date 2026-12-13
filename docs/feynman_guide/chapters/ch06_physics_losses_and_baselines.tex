@@ -9,25 +9,81 @@ When you evaluate a model, always ask: ``Can a dumb formula cheat this metric?''
 \mathcal{L} = w_{\text{flux}}\mathcal{L}_{\text{flux}} + w_{\text{water}}\mathcal{L}_{\text{water}} + w_{\text{veg}}\mathcal{L}_{\text{veg}} + w_{\text{tv}}\mathcal{L}_{\text{TV-edge}} + w_{\text{prior}}\mathcal{L}_{\text{prior}}
 \end{equation}
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Radiance Conservation ($\mathcal{L}_{\text{flux}}$, $w=12.0$):} Matches both PSF-blurred and exact block-averaged predictions to $I_{\text{LR}}$ in linear and $\log(1+I)$ space.
-  \item \textbf{Convex Water Suppression ($\mathcal{L}_{\text{water}}$, $w=6.0$):} Penalizes normalized linear radiance wherever $\text{MNDWI} > 0$.
-  \item \textbf{Convex Vegetation Suppression ($\mathcal{L}_{\text{veg}}$, $w=3.0$):} Penalizes radiance wherever $\text{NDVI} > 0.45$.
-  \item \textbf{Optical Edge-Aware TV ($\mathcal{L}_{\text{TV-edge}}$, $w=0.40$):} Smooths predictions inside uniform blocks, but turns off smoothing ($\exp(-12 |\nabla I_{\text{opt}}|)$) at sharp road/building edges.
+  \item \textbf{Radiance Conservation ($\mathcal{L}_{\text{flux}}$, $w=12.0$):} Combines relative $L_1$ error under both the PSF forward operator and exact block pooling, plus Smooth-$L_1$ in $\log(1+I)$ space.
+  \item \textbf{Convex Water Suppression ($\mathcal{L}_{\text{water}}$, $w=6.0$):} Penalizes normalized linear radiance $\hat{I}_{\text{HR}} / \bar{I}_{\text{LR}}$ wherever $\text{MNDWI} > 0$ using a smooth sigmoid gate $\sigma(25(\text{MNDWI}))$.
+  \item \textbf{Convex Vegetation Suppression ($\mathcal{L}_{\text{veg}}$, $w=3.0$):} Penalizes linear radiance wherever $\text{NDVI} > 0.45$ via $\sigma(12(\text{NDVI}-0.45))$.
+  \item \textbf{Optical Edge-Aware TV ($\mathcal{L}_{\text{TV-edge}}$, $w=0.40$):} Smooths $\log(1+\hat{I}_{\text{HR}})$ inside uniform blocks, but turns off smoothing ($\exp(-12 |\nabla I_{\text{opt}}|)$) across sharp road/building edges.
   \item \textbf{Structural Prior Alignment ($\mathcal{L}_{\text{prior}}$, $w=2.5$):} Anchors $\log(1+\hat{I}_{\text{HR}})$ gently to the index-weighted prior so urban cores stay structured.
 \end{enumerate}
 
 \section{Why Optical-Index Gets 0.969 AUC (and Why LUMEN Is Better)}
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-\textbf{Method (Zero-Shot on Nagpur)} & \textbf{Water Mean NTL $\downarrow$} & \textbf{Water Suppression $\uparrow$} & \textbf{Built-Up AUC $\uparrow$} \\
+\textbf{Method (Zero-Shot on Nagpur)} & \textbf{Block Flux Err $\downarrow$} & \textbf{Water Mean NTL $\downarrow$} & \textbf{Water Supp. $\uparrow$} & \textbf{Built-Up AUC $\uparrow$} \\
 \midrule
-Bicubic Upsampling & 198.69 & 0.0\% & 0.799 \\
-Optical-Index Disaggregation & 52.18 & 73.7\% & 0.969 \\
-\textbf{LUMEN 4-City U-Net} & \textbf{8.06} & \textbf{96.0\%} & 0.846 \\
+Bicubic Upsampling & 0.823\% & 198.69 & 0.0\% & 0.799 \\
+Optical-Index Disaggregation & \textbf{0.001\%} & 52.18 & 73.7\% & \textbf{0.969} \\
+LUMEN 1-City (Delhi $\to$ Nagpur) & 0.285\% & \textbf{4.48} & \textbf{97.8\%} & 0.719 \\
+\textbf{LUMEN 4-City (Del+Pun+Blr+Hyd)} & 0.223\% & 8.06 & 96.0\% & 0.846 \\
 \bottomrule
 \end{tabular}
 \end{table}
-Because Optical-Index mechanically multiplies VIIRS by $(1 - \text{NDVI})$, it correlates with $\text{NDVI}$ by construction (giving 0.969 AUC) while still leaving **52.18 NTL** on water. LUMEN cuts water skyglow **6.5$\times$ further** (`8.06` NTL) while preserving internal brightness gradients needed to spot dark urban pockets.
+
+\begin{pitfallbox}[The Optical-Index Trap]
+Look at \texttt{src/baselines.py}: Optical-Index multiplies VIIRS mechanically by $(1-\text{NDVI})$ and $(Green+Red)$. Because Built-Up AUC is evaluated by thresholding \texttt{NDVI < 0.25}, any formula monotonic in $(1-\text{NDVI})$ scores $0.969$ AUC \emph{by construction}! Yet it still leaks \textbf{52.18 NTL} onto Nagpur's lakes. LUMEN suppresses water skyglow \textbf{6.5$\times$--11.7$\times$ further} (`8.06` / `4.48` NTL) while preserving true internal urban dark pockets.
+\end{pitfallbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/nagpur_diagnostics.png}
+\caption{Citywide diagnostics on Nagpur: residual flux conservation error ($<0.3\%$) and water/vegetation leakage suppression.}
+\end{figure}
+
+\begin{checkbox}
+Why do we penalize \emph{linear} normalized energy $(\hat{I}_{\text{HR}} / \bar{I}_{\text{LR}})$ in $\mathcal{L}_{\text{water}}$ instead of $\log(1 + \hat{I}_{\text{HR}})$? (Answer in Appendix B.)
+\end{checkbox}
+
+\section{Full \texttt{PhysicsGuidedNTLLoss} Implementation (\texttt{src/physics.py})}
+Every term in $\mathcal{L}$ is normalized by the batch's mean radiance \texttt{ntl\_scale} so that a bright city like Delhi NCR and a dimmer city produce gradients of the exact same magnitude:
+\begin{lstlisting}[caption={5-Term Composite Physics Loss (src/physics.py)}]
+pred_lr_psf = self.forward_op(pred_hr)
+pred_lr_blk = self.forward_op.exact_block_aggregate(pred_hr, self.scale)
+
+rel_l1_psf = (pred_lr_psf - ntl_lr).abs().sum() / (ntl_lr.abs().sum() + eps)
+rel_l1_blk = (pred_lr_blk - ntl_lr).abs().sum() / (ntl_lr.abs().sum() + eps)
+log_l1_psf = F.smooth_l1_loss(torch.log1p(pred_lr_psf), torch.log1p(ntl_lr))
+loss_flux = 0.5 * rel_l1_psf + 0.5 * rel_l1_blk + log_l1_psf
+
+ndwi = optical[:, 4:5]
+water_prob = torch.sigmoid(25.0 * (ndwi - self.ndwi_thresh)) * valid_mask
+ntl_scale = ntl_lr.mean().detach() + 1.0
+loss_water = (water_prob * (pred_hr / ntl_scale)).sum() / (water_prob.sum() + 1.0)
+\end{lstlisting}
+
+\begin{toybox}[Work It Out By Hand: Edge-Aware TV Weight $\exp(-12 |\nabla I_{\text{opt}}|)$]
+Suppose two adjacent $24\,\text{m}$ pixels sit inside a uniform residential block where optical reflectance changes by only $|\nabla I_{\text{opt}}| = 0.01$:
+\[
+w_{\text{TV}} = e^{-12 \times 0.01} = e^{-0.12} \approx \mathbf{0.89} \quad (\text{strong smoothing!}).
+\]
+Now suppose two adjacent pixels cross from a dark park onto a bright concrete road where $|\nabla I_{\text{opt}}| = 0.25$:
+\[
+w_{\text{TV}} = e^{-12 \times 0.25} = e^{-3.0} \approx \mathbf{0.05} \quad (\text{smoothing turns off, preserving the crisp road edge!}).
+\]
+\end{toybox}
+
+\section{Inside Baseline 2: Optical-Index Disaggregation (\texttt{src/baselines.py})}
+\begin{lstlisting}[caption={Classical Optical-Index Disaggregation (src/baselines.py)}]
+def compute_builtup_weight(optical, ndwi_thresh=0.0, ndvi_thresh=0.45):
+    b3, b4, ndvi, ndwi = optical[0], optical[1], optical[3], optical[4]
+    w_water = 1.0 / (1.0 + np.exp(np.clip(30.0 * (ndwi - ndwi_thresh), -20.0, 20.0)))
+    w_veg = 1.0 / (1.0 + np.exp(np.clip(10.0 * (ndvi - ndvi_thresh), -20.0, 20.0)))
+    vis_albedo = np.clip((b3 + b4) / 0.22, 0.2, 1.8)
+    return (1e-4 + w_water * w_veg * vis_albedo).astype(np.float32)
+\end{lstlisting}
+
+\begin{toybox}[Work It Out By Hand: Why Optical-Index Still Leaks onto Water]
+Suppose a $384\,\text{m}$ block sits half on a bright highway and half on a lake. Even if $w_{\text{water}} \approx 0.05$ on the lake edge due to mixed reflectance, \texttt{vis\_albedo} has a floor of $0.2$, and there is \emph{no} learned spatial context to tell whether a pixel is an unlit vacant lot vs. an illuminated road. On Nagpur, this mechanical formula leaks \textbf{52.18 NTL} onto water, whereas LUMEN drops water leakage to \textbf{8.06 NTL} (4-City) / \textbf{4.48 NTL} (1-City).
+\end{toybox}

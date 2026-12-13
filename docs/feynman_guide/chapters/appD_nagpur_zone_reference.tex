@@ -1,0 +1,87 @@
+\chapter{Nagpur NMC Zones \& Traffic Police Blackspots Reference}
+
+\begin{plainbox}
+Keep this appendix handy for NMC briefings. Every zone centroid, Traffic Police blackspot, and control intersection coordinate comes directly from \texttt{src/nmc\_audit.py} and \texttt{src/nmc\_safety\_trends.py}.
+\end{plainbox}
+
+\section{Official 10 Administrative Zones of NMC}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rlrrrl@{}}
+\toprule
+\textbf{Zone} & \textbf{Zone Name} & \textbf{Lat ($^\circ$N)} & \textbf{Lon ($^\circ$E)} & \textbf{SPMDI (0--100)} & \textbf{Severity Tier} \\
+\midrule
+1 & Laxmi Nagar & 21.1255 & 79.0640 & 26.0 & Low Deficit \\
+2 & Dharampeth & 21.1410 & 79.0624 & \textbf{23.8} & Low Deficit (Best) \\
+3 & Hanuman Nagar & 21.1263 & 79.1021 & \textbf{58.2} & High Deficit \\
+4 & Dhantoli & 21.1339 & 79.0806 & \textbf{53.9} & High Deficit \\
+5 & Nehru Nagar & 21.1161 & 79.1070 & 35.6 & Moderate Deficit \\
+6 & Gandhibagh & 21.1543 & 79.1059 & \textbf{65.6} & Critical Deficit \\
+7 & Satranjipura & 21.1588 & 79.1265 & 27.6 & Low Deficit \\
+8 & Lakadganj & 21.1511 & 79.1256 & 33.5 & Low Deficit \\
+9 & Ashi Nagar & 21.1860 & 79.0920 & 36.1 & Moderate Deficit \\
+10 & Mangalwari & 21.1488 & 79.1104 & \textbf{71.8} & Critical Deficit (\#1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{10 Official Nagpur Traffic Police Accident Blackspots (500 m Buffers)}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Blackspot Name} & \textbf{Corridor} & \textbf{Lat ($^\circ$N)} & \textbf{Lon ($^\circ$E)} \\
+\midrule
+Bhandewadi / Pardi Corridor & Pardi (Bhandara Rd) & 21.14127 & 79.15932 \\
+Kalamna Market Square & Pardi / Kamptee & 21.16785 & 79.14091 \\
+Indora Chowk & Kamptee Rd / Indora & 21.17369 & 79.10073 \\
+Automotive Square & Kamptee Rd & 21.18579 & 79.11951 \\
+Mankapur Square & Koradi Rd & 21.18781 & 79.07909 \\
+Khapri Naka (MIHAN) & Wardha Rd & 21.04935 & 79.04784 \\
+Hingna T-Point & Hingna Rd & 21.12306 & 79.03780 \\
+MIDC Hingna / IC Square & Hingna MIDC & 21.12687 & 79.00639 \\
+Wadi / 8th Mile & Amravati Rd & 21.14914 & 78.97771 \\
+Dighori Naka & Umred Rd & 21.11862 & 79.12529 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{9 Matched Central Arterial Control Intersections}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Control Intersection} & \textbf{Corridor} & \textbf{Lat ($^\circ$N)} & \textbf{Lon ($^\circ$E)} \\
+\midrule
+Variety Square (Sitabuldi) & Central Core & 21.14350 & 79.08099 \\
+Shankar Nagar Square & West Nagpur & 21.13621 & 79.06164 \\
+Law College Square & Amravati Rd Core & 21.14682 & 79.06189 \\
+Ajni Square & Wardha Rd Core & 21.11821 & 79.07211 \\
+Medical Square & Central-South & 21.13145 & 79.09772 \\
+RBI Square (Civil Lines) & Civil Lines & 21.15264 & 79.08097 \\
+LIC Square & Kamptee Rd Core & 21.15562 & 79.08176 \\
+Deekshabhoomi Square & South-West Core & 21.12820 & 79.06693 \\
+Bajaj Nagar Square & West Nagpur & 21.12759 & 79.06159 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reference Water-Body \& Urban Corridor Checkpoints (\texttt{src/nmc\_audit.py})}
+To verify SWIR \texttt{MNDWI} water-leakage suppression and urban-corridor gradients without manual guesswork, \texttt{src/nmc\_audit.py} tracks three fixed water-body windows and the Southwest Urban Corridor (Wardha Rd--Jaitala):
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{Role} & \textbf{Lat ($^\circ$N)} & \textbf{Lon ($^\circ$E)} \\
+\midrule
+Water Ref 1 (West) & Ambazari Lake SWIR \texttt{MNDWI} check ($1.6\,\text{km}$) & 21.1311 & 79.0417 \\
+Water Ref 2 (South) & Sonegaon Lake SWIR \texttt{MNDWI} check ($1.1\,\text{km}$) & 21.0996 & 79.0544 \\
+Water Ref 3 (Central) & Shukrawari / Gandhi Sagar check ($0.9\,\text{km}$) & 21.1462 & 79.0988 \\
+Southwest Urban Corridor & Wardha Rd ($79.0640^\circ$) to Jaitala ($79.0214^\circ$) & 21.1060 & 79.0420 \\
+\bottomrule
+\end{tabular}
+\end{table}

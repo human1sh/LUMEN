@@ -1,23 +1,65 @@
 \chapter{ISRO Optics, SWIR Water Masking \& Power-of-2 Grids}
 
 \begin{plainbox}
-At night, a camera only sees glowing blobs. During the day, ISRO's ResourceSat-2A sees \emph{what is actually on the ground}: roads, rooftops, parks, and lakes. The trick is aligning the day and night grids cleanly so not a single pixel drifts.
+At night, a satellite only sees glowing blobs. During the day, ISRO's ResourceSat-2A sees \emph{what is actually on the ground}: roads, rooftops, parks, and lakes. The secret to clean multi-modal fusion is picking the right spectral bands (especially SWIR) and locking day and night pixels onto an exact power-of-2 metric grid.
 \end{plainbox}
 
 \section{Why LISS-3 SWIR Beats Standard RGB+NIR}
-ISRO's \textbf{LISS-3 BOA} ($24\,\text{m}$) gives us four bands: Green (\texttt{BAND2}), Red (\texttt{BAND3}), NIR (\texttt{BAND4}), and Short-Wave Infrared SWIR (\texttt{BAND5}).
+ISRO's \textbf{ResourceSat-2A LISS-3 BOA} ($24\,\text{m}$) provides four Bottom-Of-Atmosphere bands: Green (\texttt{BAND2}), Red (\texttt{BAND3}), NIR (\texttt{BAND4}), and Short-Wave Infrared SWIR (\texttt{BAND5}). From these we compute two dimensionless indices in $[-1, +1]$:
 \begin{align}
-\text{NDVI} &= \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}} \qquad (\text{Vegetation} > 0.45,\; \text{Built-up} < 0.20) \\
+\text{NDVI} &= \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}} \qquad (\text{Dense Veg} > 0.45,\; \text{Built-up} < 0.20) \\
 \text{MNDWI} &= \frac{\text{Green} - \text{SWIR}}{\text{Green} + \text{SWIR}} \qquad (\text{Water} > 0.0)
 \end{align}
 
-\begin{pitfallbox}[Why NDWI Fails in Dense Cities]
-Standard \texttt{NDWI} uses $(\text{Green} - \text{NIR})/(\text{Green} + \text{NIR})$. In dense urban cores, dark building shadows and wet asphalt reflect very little NIR, tricking \texttt{NDWI} into flagging roads as water! Water absorbs SWIR almost completely, so \texttt{MNDWI} ($\text{Green} - \text{SWIR}$) cleanly isolates Ambazari, Futala, and Gorewada lakes without false-flagging asphalt.
+\begin{pitfallbox}[Why Standard NDWI Fails in Dense Cities]
+Standard \texttt{NDWI} uses $(\text{Green} - \text{NIR})/(\text{Green} + \text{NIR})$. In dense urban cores like Sitabuldi or Gandhibagh, dark building shadows and wet asphalt reflect very little NIR, tricking \texttt{NDWI} into flagging roads as water! Liquid water absorbs SWIR almost completely, whereas asphalt and concrete reflect SWIR strongly. Therefore, \texttt{MNDWI} ($\text{Green} - \text{SWIR}$) cleanly isolates Ambazari, Futala, and Gorewada lakes without false-flagging dark roads.
 \end{pitfallbox}
 
+\begin{toybox}[Work It Out By Hand: Lake vs. Dark Asphalt]
+Compare two $24\,\text{m}$ pixels in Nagpur (BOA reflectance):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ambazari Lake:} $\text{Green}=0.08$, $\text{NIR}=0.04$, $\text{SWIR}=0.01$.
+  \[
+  \text{NDWI} = \frac{0.08 - 0.04}{0.08 + 0.04} = +0.33, \qquad \text{MNDWI} = \frac{0.08 - 0.01}{0.08 + 0.01} = \mathbf{+0.78}.
+  \]
+  \item \textbf{Shaded Asphalt Road:} $\text{Green}=0.07$, $\text{NIR}=0.06$, $\text{SWIR}=0.14$.
+  \[
+  \text{NDWI} = \frac{0.07 - 0.06}{0.07 + 0.06} = +0.08 \text{ (false water!)}, \qquad \text{MNDWI} = \frac{0.07 - 0.14}{0.07 + 0.14} = \mathbf{-0.33 \text{ (cleanly non-water!)}}.
+  \]
+\end{itemize}
+\end{toybox}
+
 \section{The Exact $16\times$ Power-of-2 Grid (\texttt{24 m} $\to$ \texttt{384 m})}
-In \texttt{configs/default.yaml}, we project everything to Nagpur's local metric grid \texttt{EPSG:32644} (UTM Zone 44N) and set:
+In \texttt{configs/default.yaml}, we reproject all data to Nagpur's local metric UTM grid \texttt{EPSG:32644} (UTM Zone 44N) and enforce:
 \[
 \Delta x_{\text{HR}} = 24\,\text{m}, \qquad s = 16, \qquad \Delta x_{\text{LR}} = 24 \times 16 = 384\,\text{m}.
 \]
-Because $16 = 2^4$, every $2\times$ downsampling stage in our U-Net (`256 -> 128 -> 64 -> 32 -> 16`) divides cleanly with zero off-by-one padding!
+Why $384\,\text{m}$ instead of $500\,\text{m}$? Because $500 / 24 = 20.833$—a non-integer ratio! An integer power-of-2 factor $s = 16 = 2^4$ guarantees that every $2\times$ pooling stage in our U-Net ($256 \to 128 \to 64 \to 32 \to 16$) aligns to the exact millimeter with zero sub-pixel resampling drift.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../../outputs/figures/nagpur_comparison.png}
+\caption{Nagpur 5-panel comparison at $24\,\text{m}$: LISS-3 False-Color Composite (FCC), raw $384\,\text{m}$ VIIRS, Bicubic, Optical-Index baseline, and LUMEN Physics-Guided U-Net.}
+\end{figure}
+
+\begin{checkbox}
+What happens if you pass a $250 \times 250$ optical tile through 4 levels of $2\times$ max-pooling and upsampling? Why did we pick $256 \times 256$? (Answer in Appendix B.)
+\end{checkbox}
+
+\section{Exact Code: Spectral Indices \& Radiometric Scaling (\texttt{src/bhoonidhi.py}, \texttt{src/preprocessing.py})}
+ISRO ResourceSat-2A \texttt{LISS-3 BOA} GeoTIFFs store scaled surface reflectance integers. Before computing \texttt{NDVI} and \texttt{MNDWI}, we scale them to physical reflectance in $[0, 1]$ and guard every division with $\epsilon = 10^{-6}$ so zero-reflectance borders never produce \texttt{NaN}:
+\begin{lstlisting}[caption={ISRO BOA Scaling \& Spectral Indices (src/bhoonidhi.py / src/preprocessing.py)}]
+def compute_spectral_indices(green, red, nir, swir):
+    eps = 1e-6
+    ndvi = (nir - red) / (nir + red + eps)
+    mndwi = (green - swir) / (green + swir + eps)
+    return np.clip(ndvi, -1.0, 1.0), np.clip(mndwi, -1.0, 1.0)
+\end{lstlisting}
+
+\begin{toybox}[Work It Out By Hand: Why Integer Scale Factor $s = 16$ Matters]
+Suppose an HR pixel is $24\,\text{m} \times 24\,\text{m}$. If we choose a coarse pixel size of $384\,\text{m}$, then:
+\[
+\frac{384\,\text{m}}{24\,\text{m}} = 16 \quad \text{(exact integer!)}
+\]
+Every coarse pixel contains \textbf{exactly} $16 \times 16 = 256$ HR pixels with zero fractional edge overlap. If we had used $500\,\text{m}$ instead, $500 / 24 = 20.833$, meaning every coarse cell would slice across HR pixel boundaries and break exact \texttt{AvgPool2d} flux conservation!
+\end{toybox}

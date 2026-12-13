@@ -1,34 +1,67 @@
 \chapter{The PSF Forward Operator \& Radiance Conservation}
 
 \begin{plainbox}
-If a super-resolution model isn't forced to obey conservation of energy, it will happily paint bright lights everywhere or erase real lights to look sharp. The Forward Operator is the ``physics referee'' that checks whether the $24\,\text{m}$ prediction adds back up to the real $384\,\text{m}$ VIIRS measurement.
+If a super-resolution model is not forced to obey conservation of energy, it will happily paint bright lights everywhere or erase real lights to look sharp. The Forward Operator is the ``physics referee'' that checks whether the $24\,\text{m}$ prediction adds back up to the real $384\,\text{m}$ VIIRS measurement.
 \end{plainbox}
 
 \section{How a Coarse Sensor Forms an Image}
-Before a coarse $384\,\text{m}$ VIIRS pixel records a value, light undergoes two physical steps:
+Before a coarse $384\,\text{m}$ VIIRS pixel records a number, ground radiance undergoes two physical operations:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Optical/Atmospheric Blur (PSF):} Light spreads slightly into neighboring $24\,\text{m}$ cells via a 2D Gaussian kernel $G_{\sigma}$ ($\sigma = 1.5$ HR pixels).
+  \item \textbf{Optical/Atmospheric Blur (PSF):} Light spreads slightly into neighboring $24\,\text{m}$ cells via a normalized 2D Gaussian kernel $G_{\sigma}$ ($\sigma = 1.5$ HR pixels, radius $= 5 \implies 11 \times 11$ kernel).
   \item \textbf{Spatial Binning (Block Average):} Each $16 \times 16$ block of $24\,\text{m}$ pixels is averaged into one $384\,\text{m}$ coarse pixel:
 \end{enumerate}
 \[
 \hat{I}_{\text{LR}} = \text{AvgPool}_{16}\!\left( G_{\sigma} * \hat{I}_{\text{HR}} \right)
 \]
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, draw=PrimaryNavy, fill=SoftBg, rounded corners=4pt, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, PrimaryNavy}
+]
+  \node[box] (hr) {$\hat{I}_{\text{HR}}$\\($256 \times 256$ @ $24\,\text{m}$)};
+  \node[box, right=1.0cm of hr, fill=EOBg, draw=EOCyan] (psf) {Reflect Pad +\\$G_{\sigma=1.5}$ Conv2D};
+  \node[box, right=1.0cm of psf, fill=ToyBg, draw=ToyGreen] (pool) {$\text{AvgPool}_{16\times 16}$\\($16 \times 16$ @ $384\,\text{m}$)};
+  \node[box, right=1.0cm of pool, fill=PitfallBg, draw=WarnAmber] (loss) {Compare vs.\\True $I_{\text{LR}}$};
+
+  \draw[arrow] (hr) -- (psf);
+  \draw[arrow] (psf) -- (pool);
+  \draw[arrow] (pool) -- (loss);
+\end{tikzpicture}
+\caption{Differentiable forward sensor model (\texttt{PSFBlockForwardOperator}) in \texttt{src/physics.py}. Because every step is differentiable, gradients flow straight back to the $24\,\text{m}$ U-Net.}
+\end{figure}
+
 \begin{toybox}[Work It Out By Hand: $4 \times 4$ Block Conservation ($s=2$)]
 Suppose one coarse pixel measures $I_{\text{LR}} = 50$. Inside it are $2 \times 2 = 4$ HR pixels:
 \begin{itemize}[leftmargin=1.5em]
   \item Pixel A (lake) $= 0$, Pixel B (park) $= 10$, Pixel C (road) $= 95$, Pixel D (road) $= 95$.
 \end{itemize}
-Their block average is $\frac{0 + 10 + 95 + 95}{4} = \frac{200}{4} = \mathbf{50}$ (0\% flux error!).
-If a naive model predicted $(0, 0, 200, 200)$, its average would be $100$ ($100\%$ flux error—hallucinated light!).
+Their exact block average is:
+\[
+\bar{I}_{\text{blk}} = \frac{0 + 10 + 95 + 95}{4} = \frac{200}{4} = \mathbf{50} \qquad (\text{0\% flux error!}).
+\]
+If a naive model predicted $(0, 0, 200, 200)$, its average would be $100$ ($100\%$ flux error—the model invented $2\times$ the light!). Conversely, if a model suppressed the lake and park to $0$ without redistributing light to the roads—predicting $(0, 0, 50, 50)$—its average would drop to $25$ ($-50\%$ flux error—it destroyed half the city's light!).
 \end{toybox}
 
 \section{Exact Code in \texttt{src/physics.py}}
 \begin{lstlisting}[caption={PSF + Block Aggregation Forward Operator (src/physics.py)}]
+def make_gaussian_kernel2d(sigma: float, kernel_size: int | None = None) -> torch.Tensor:
+    if sigma <= 0:
+        return torch.ones((1, 1, 1, 1), dtype=torch.float32)
+    if kernel_size is None:
+        radius = max(1, int(round(3.0 * sigma)))
+        kernel_size = 2 * radius + 1
+    coords = torch.arange(kernel_size, dtype=torch.float32) - (kernel_size - 1) / 2.0
+    g1d = torch.exp(-0.5 * (coords / sigma) ** 2)
+    g2d = torch.outer(g1d, g1d)
+    return (g2d / g2d.sum()).view(1, 1, kernel_size, kernel_size)
+
 class PSFBlockForwardOperator(nn.Module):
     def __init__(self, scale: int = 16, psf_sigma: float = 1.5) -> None:
         super().__init__()
         self.scale = scale
+        self.psf_sigma = psf_sigma
         kernel = make_gaussian_kernel2d(psf_sigma)
         self.pad = kernel.shape[-1] // 2
         self.register_buffer("psf_kernel", kernel)
@@ -42,5 +75,21 @@ class PSFBlockForwardOperator(nn.Module):
 \end{lstlisting}
 
 \begin{checkbox}
-Why do we use \texttt{mode="reflect"} instead of zero-padding before the PSF convolution? (Answer in Appendix B.)
+1. Why do we use \texttt{mode="reflect"} instead of zero-padding before the PSF convolution?\\
+2. Why do we normalize \texttt{g2d / g2d.sum()}? What happens to total energy if the kernel sums to $1.1$ instead of $1.0$? (Answers in Appendix B.)
 \end{checkbox}
+
+\section{How Gradients Flow Through the Physics Referee}
+Because both \texttt{F.conv2d} (PSF blur) and \texttt{F.avg\_pool2d} ($16\times 16$ block pooling) are linear, differentiable operations, PyTorch's autograd pushes error signals directly back to every $24\,\text{m}$ pixel!
+
+\begin{toybox}[Work It Out By Hand: Exact 1D Gaussian PSF Weights ($\sigma = 1.5$)]
+For offsets $k \in \{-2, -1, 0, +1, +2\}$, the unnormalized Gaussian weights $e^{-k^2 / (2 \times 1.5^2)} = e^{-k^2 / 4.5}$ are:
+\[
+k = 0 \to 1.000, \qquad k = \pm 1 \to e^{-1/4.5} \approx 0.801, \qquad k = \pm 2 \to e^{-4/4.5} \approx 0.411.
+\]
+Dividing by their sum ($1.000 + 2(0.801) + 2(0.411) = 3.424$) gives the normalized 1D weights:
+\[
+[0.120,\; 0.234,\; \mathbf{0.292},\; 0.234,\; 0.120] \quad (\text{sum} = 1.000!).
+\]
+Notice that $76\%$ of a pixel's light stays within $\pm 1$ pixel ($\pm 24\,\text{m}$), while $24\%$ spills $\pm 48\,\text{m}$ outward—explaining why bright highways cast a soft halo onto adjacent parks and lakes unless the model deconvolves the PSF!
+\end{toybox}

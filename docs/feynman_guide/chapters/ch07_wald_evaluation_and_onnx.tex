@@ -4,18 +4,99 @@
 We do not have a $24\,\text{m}$ night-light satellite in orbit to check our $24\,\text{m}$ predictions directly. So how do we prove our super-resolution works? We degrade the real $384\,\text{m}$ VIIRS map by $4\times$ to $1.536\,\text{km}$, super-resolve it back to $384\,\text{m}$, and compare against the real VIIRS truth!
 \end{plainbox}
 
-\section{Wald's Protocol Cross-Scale Validation (\texttt{src/train.py})}
-On 28 held-out patches ($1.536\,\text{km} \to 384\,\text{m}$), LUMEN beats both Bicubic and Optical-Index across every reconstruction metric:
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{LUMEN U-Net:} RMSE $= \mathbf{17.57}$, PSNR $= \mathbf{26.86\,\text{dB}}$, SSIM $= \mathbf{0.839}$
-  \item \textbf{Bicubic Upsampling:} RMSE $= 22.12$, PSNR $= 24.31\,\text{dB}$, SSIM $= 0.718$
-  \item \textbf{Optical-Index Baseline:} RMSE $= 44.87$, PSNR $= 19.58\,\text{dB}$, SSIM $= 0.539$
-\end{itemize}
+\section{Wald's Protocol Cross-Scale Validation (\texttt{src/train.py}, \texttt{src/evaluate.py})}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, draw=PrimaryNavy, fill=SoftBg, rounded corners=4pt, minimum width=3.1cm, minimum height=0.95cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, PrimaryNavy}
+]
+  \node[box] (real) {Real VIIRS\\($384\,\text{m}$ Truth)};
+  \node[box, right=1.0cm of real, fill=PitfallBg, draw=WarnAmber] (deg) {Degrade $4\times$\\($1.536\,\text{km}$ LR)};
+  \node[box, right=1.0cm of deg, fill=EOBg, draw=EOCyan] (sr) {LUMEN U-Net\\($4\times$ SR $\to 384\,\text{m}$)};
+  \node[box, below=0.8cm of sr, fill=ToyBg, draw=ToyGreen] (cmp) {RMSE, PSNR, SSIM\\vs. Real $384\,\text{m}$};
 
-\section{ONNX FP32 \& INT8 CPU Benchmark (\texttt{src/export\_onnx.py})}
-For municipal deployment on standard laptops without GPUs (tested on Intel i5-1035G1, $256 \times 256$ tile):
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{PyTorch CPU (FP32):} $48.11\,\text{ms/tile}$, $926.6\,\text{KB}$
-  \item \textbf{ONNX Runtime CPU (FP32):} $\mathbf{30.38\,\text{ms/tile}}$ ($1.58\times$ faster), $883.7\,\text{KB}$, $\mathbf{0.000\%}$ relative flux difference
-  \item \textbf{ONNX Runtime CPU (Dynamic INT8):} $48.98\,\text{ms/tile}$, $\mathbf{290.2\,\text{KB}}$ ($3.2\times$ smaller), $0.028\%$ relative flux difference
-\end{itemize}
+  \draw[arrow] (real) -- (deg);
+  \draw[arrow] (deg) -- (sr);
+  \draw[arrow] (sr) -- (cmp);
+  \draw[arrow] (real.south) |- (cmp.west);
+\end{tikzpicture}
+\caption{Wald's Protocol cross-scale validation: testing super-resolution against true physical VIIRS measurements at $384\,\text{m}$.}
+\end{figure}
+
+On 28 held-out Wald's Protocol patches ($1.536\,\text{km} \to 384\,\text{m}$), LUMEN beats both Bicubic and Optical-Index across every reconstruction metric:
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Wald RMSE $\downarrow$} & \textbf{Wald PSNR (dB) $\uparrow$} & \textbf{Wald SSIM $\uparrow$} \\
+\midrule
+Bicubic Upsampling & 22.12 & 24.31 & 0.718 \\
+Optical-Index Disaggregation & 44.87 & 19.58 & 0.539 \\
+\textbf{LUMEN Physics-Guided U-Net} & \textbf{17.57} & \textbf{26.86} & \textbf{0.839} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{ONNX FP32 \& Dynamic INT8 CPU Benchmark (\texttt{src/export\_onnx.py})}
+Municipal engineers run software on standard office laptops without GPUs. Exporting \texttt{DualBranchPhysicsUNet} to ONNX Runtime (opset 17) and Dynamic INT8 (\texttt{QuantType.QUInt8}) achieves:
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Runtime ($256 \times 256$ tile, i5-1035G1)} & \textbf{Latency (ms)} & \textbf{Speedup} & \textbf{Size (KB)} & \textbf{Rel. Flux Diff} \\
+\midrule
+PyTorch CPU (FP32) & 48.11 ms & 1.00$\times$ & 926.6 KB & --- \\
+\textbf{ONNX Runtime CPU (FP32)} & \textbf{30.38 ms} & \textbf{1.58$\times$} & 883.7 KB & \textbf{0.000\%} \\
+\textbf{ONNX Runtime CPU (Dynamic INT8)} & 48.98 ms & 0.98$\times$ & \textbf{290.2 KB (3.2$\times$ smaller)} & 0.028\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{checkbox}
+Why did \texttt{Optical-Index} get a terrible Wald RMSE ($44.87$) even though it scored $0.969$ Built-Up AUC at $24\,\text{m}$? (Answer in Appendix B.)
+\end{checkbox}
+
+\section{Quantization Math: How FP32 Shrinks $3.2\times$ to INT8}
+Dynamic INT8 quantization (\texttt{QuantType.QUInt8} in \texttt{src/export\_onnx.py}) maps each 32-bit floating-point weight tensor $W \in [w_{\min}, w_{\max}]$ onto 8-bit unsigned integers $q \in \{0, 1, \dots, 255\}$:
+\[
+\Delta = \frac{w_{\max} - w_{\min}}{255}, \qquad q = \text{round}\!\left(\frac{W - w_{\min}}{\Delta}\right), \qquad \hat{W} = w_{\min} + q \cdot \Delta
+\]
+
+\begin{toybox}[Work It Out By Hand: Quantizing a $2\times 2$ Conv Weight]
+Suppose a weight matrix has $w_{\min} = -0.50$, $w_{\max} = +0.775$. Then:
+\[
+\Delta = \frac{0.775 - (-0.50)}{255} = \frac{1.275}{255} = \mathbf{0.005}.
+\]
+A weight $W = 0.132$ maps to $q = \text{round}((0.132 + 0.50)/0.005) = \text{round}(126.4) = 126$, and reconstructs as $\hat{W} = -0.50 + 126 \times 0.005 = 0.130$ (only $0.002$ error!). Because our model's final flux normalization rescales each block to match $I_{\text{LR}}$, the relative flux error after INT8 quantization is just $\mathbf{0.028\%}$!
+\end{toybox}
+
+\section{Exact ONNX Export \& Benchmarking Code (\texttt{src/export\_onnx.py})}
+\begin{lstlisting}[caption={ONNX FP32 Export \& Dynamic INT8 Quantization (src/export\_onnx.py)}]
+torch.onnx.export(
+    model,
+    (dummy_opt, dummy_ntl),
+    str(fp32_path),
+    input_names=["optical_hr", "ntl_lr"],
+    output_names=["hd_ntl_hr"],
+    opset_version=opset,
+    do_constant_folding=True,
+    dynamo=False,
+)
+quantize_dynamic(
+    model_input=str(fp32_path),
+    model_output=str(int8_path),
+    weight_type=QuantType.QUInt8,
+)
+\end{lstlisting}
+
+\section{The 4-Pillar Evaluation Framework (\texttt{src/evaluate.py})}
+To prevent any single metric from hiding failure modes, \texttt{LUMEN} evaluates every model across four independent pillars:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Pillar 1 — Radiance Conservation:} Block relative $L_1$ error $\frac{\sum |\bar{I}_{\text{pred}} - I_{\text{LR}}|}{\sum I_{\text{LR}}}$ and total flux bias ($< 1\%$ target; LUMEN achieves $0.223\%$).
+  \item \textbf{Pillar 2 — Cross-Scale Fidelity (Wald's Protocol):} RMSE, PSNR (dB), and SSIM against real $384\,\text{m}$ VIIRS after $4\times$ degradation.
+  \item \textbf{Pillar 3 — Non-Emitting Leakage Suppression:} Mean predicted NTL on water ($\text{MNDWI} > 0$) and strict vegetation ($\text{NDVI} > 0.55$), plus percentage reduction vs. Bicubic ($96\%\text{--}98\%$ water suppression).
+  \item \textbf{Pillar 4 — Urban Contrast \& Built-Up Discrimination:} Urban Contrast Ratio ($\mu_{\text{built}} / \mu_{\text{non-built}} = 8.01\times\text{--}9.06\times$) and ROC-AUC separating built-up ($\text{NDVI} < 0.25$) from green/water pixels ($0.846$ zero-shot on Nagpur).
+\end{enumerate}

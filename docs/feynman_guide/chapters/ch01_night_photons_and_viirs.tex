@@ -1,32 +1,66 @@
 \chapter{Nighttime Photons \& The Mixed-Pixel Problem}
 
 \begin{plainbox}
-Imagine looking at Nagpur from 800 km up with blurry glasses. A single pixel in NASA's night-light camera is almost half a kilometer wide—big enough to swallow a busy road, a dark slum lane, and half a lake all at once.
+Imagine looking at Nagpur from $824\,\text{km}$ up with blurry glasses. A single pixel in NASA's night-light camera is almost half a kilometer wide—big enough to swallow a bright arterial highway, a pitch-dark residential lane, and half of Ambazari Lake all at once.
 \end{plainbox}
 
 \section{What NASA Black Marble Actually Measures}
-NASA's \texttt{VNP46A4} (annual) and \texttt{VNP46A3} (monthly) products come from the VIIRS Day/Night Band (DNB), sensitive to wavelengths from $500\text{--}900\,\text{nm}$.
-\begin{eobox}[Three Real-World Physics Facts About VIIRS in Nagpur]
+NASA's \texttt{VNP46A4} (annual) and \texttt{VNP46A3} (monthly) Collection 002 products come from the VIIRS Day/Night Band (DNB) aboard the Suomi NPP and NOAA-20 satellites, sensitive to wavelengths from $500\text{--}900\,\text{nm}$. Unlike raw satellite counts, Black Marble is radiometrically calibrated in units of $0.1\,\text{nW}\cdot\text{cm}^{-2}\cdot\text{sr}^{-1}$ and corrected for moonlight, atmospheric scattering, terrain, and stray light.
+
+\begin{eobox}[Four Real-World Physics Facts About VIIRS in Nagpur]
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Overpass time ($\approx$ 1:30 AM):} VIIRS sees the city after midnight—meaning it captures NMC's ESCO automated dimming (40\% after 10 PM, 50\% past midnight) as well as unlit lanes.
-  \item \textbf{Coarse footprint ($\approx 460\,\text{m}$):} One pixel is $\sim 210{,}000\,\text{m}^2$. A bright arterial highway next to a pitch-dark inner lane averages out to a ``medium'' pixel, hiding the dark pocket!
-  \item \textbf{Blue-LED blind spot:} VIIRS DNB cuts off below $500\,\text{nm}$, so cool white/blue LEDs emit slightly less recorded radiance per lumen than legacy orange sodium lamps.
+  \item \textbf{Overpass time ($\approx$ 1:30 AM local):} VIIRS sees Nagpur after midnight—meaning it captures NMC's ESCO automated dimming (40\% dimming after 10:00 PM and 50\% past midnight) as well as broken or unlit lanes.
+  \item \textbf{Coarse footprint ($\approx 460\,\text{m}$, aligned to $384\,\text{m}$):} One pixel covers $\sim 147{,}000\,\text{m}^2$. A bright main road next to a pitch-dark inner lane averages out to a ``medium'' pixel, hiding the dark pocket!
+  \item \textbf{Blue-LED blind spot:} VIIRS DNB cuts off below $500\,\text{nm}$. Cool-white LEDs have a blue emission spike around $450\,\text{nm}$ that VIIRS partially misses—so an LED-retrofitted street can look slightly dimmer than an older orange sodium lamp of the same visual lux.
+  \item \textbf{Atmospheric skyglow:} Light from bright commercial corridors scatters off dust and aerosols, creating a faint halo over nearby lakes and parks that were actually pitch black.
 \end{enumerate}
 \end{eobox}
 
-\begin{toybox}[Why a 460 m Pixel Hides Inner-Lane Darkness]
-Suppose a $384\,\text{m} \times 384\,\text{m}$ block in Gandhibagh has $256$ sub-pixels ($24\,\text{m}$ each):
+\section{Why a Coarse Pixel Hides Inner-Lane Darkness}
+\begin{toybox}[Work It Out By Hand: Gandhibagh Mixed-Pixel Collapse]
+Suppose one $384\,\text{m} \times 384\,\text{m}$ block in Zone 6 (Gandhibagh) contains $16 \times 16 = 256$ smaller $24\,\text{m}$ sub-pixels:
 \begin{itemize}[leftmargin=1.5em]
-  \item $56$ pixels are a bright main road at $R = 400$ units.
-  \item $200$ pixels are dark inner residential lanes at $R = 10$ units.
+  \item $56$ pixels lie on a bright main road with $R = 400$ units.
+  \item $200$ pixels lie in dark heritage inner lanes with $R = 10$ units.
 \end{itemize}
 What does the coarse VIIRS sensor report for the whole block?
 \[
-\bar{R}_{\text{VIIRS}} = \frac{56 \times 400 + 200 \times 10}{256} = \frac{22{,}400 + 2{,}000}{256} \approx \mathbf{95.3\text{ units}}.
+\bar{R}_{\text{VIIRS}} = \frac{56 \times 400 + 200 \times 10}{256} = \frac{22{,}400 + 2{,}000}{256} = \frac{24{,}400}{256} \approx \mathbf{95.3\text{ units}}.
 \]
-To a naive citywide audit, $95.3$ looks ``adequately lit.'' Only by downscaling to $24\,\text{m}$ do we expose the $200$ dark pixels!
+To a naive citywide audit using raw VIIRS, $95.3$ looks ``moderately lit.'' In reality, $78\%$ of the block's area is in severe darkness ($10$ units)! Only by downscaling to $24\,\text{m}$ using daytime optical structure can we separate the $56$ bright pixels from the $200$ dark ones.
 \end{toybox}
 
+\section{Nagpur's 8-Year Nightscape Trajectory (2018--2025)}
+By processing 8 homogeneous years of \texttt{VNP46A4.002} (\texttt{2018--2025}) in \texttt{src/nmc\_audit.py}, LUMEN independently recovers Nagpur's civic history:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{2018 ($140.23$ mean NTL):} Pre-ESCO sodium baseline; May 2018 contractor termination after only 565 of 26,712 lights were replaced.
+  \item \textbf{2019--2020 ($125.59 \to 113.94$):} Zonal ESCO LED rollout with midnight dimming plus the COVID-19 lockdown trough ($-23.1\%$ built-up radiance vs. 2018).
+  \item \textbf{2023--2025 ($153.67 \to 185.21$):} Post-COVID rebound and outer-ring expansion ($+24.9\%$ above 2018), yet inner-zone dark pockets remain.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../../outputs/figures/nagpur_timeline_2018_2025.png}
+\caption{Nagpur 8-year nightscape timeline (2018--2025) from homogeneous NASA Black Marble \texttt{VNP46A4.002} fused to $24\,\text{m}$ with ISRO LISS-3.}
+\end{figure}
+
 \begin{checkbox}
-Why can't we just use bilinear interpolation on \texttt{VNP46A4} to get $24\,\text{m}$ maps? (Answer in Appendix B.)
+1. Why can't we just use bilinear interpolation on \texttt{VNP46A4} to get $24\,\text{m}$ maps?\\
+2. If Nagpur's citywide mean NTL rose $+24.9\%$ from 2018 to 2025, why do inner zones like Gandhibagh still have critical dark spots? (Answers in Appendix B.)
 \end{checkbox}
+
+\section{Visualizing All 8 Years Side by Side (2018--2025)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{../../outputs/figures/nagpur_8year_filmstrip_2018_2025.png}
+\caption{Full 8-year $24\,\text{m}$ HD-NTL filmstrip over Nagpur (2018--2025): showing the 2020 lockdown trough, post-2022 corridor expansion, and persistent inner-zone dark pockets.}
+\end{figure}
+
+\section{How \texttt{src/blackmarble.py} Reads Calibrated Photons}
+NASA distributes \texttt{VNP46A4} and \texttt{VNP46A3} as hierarchical \texttt{.h5} tiles in a $10^\circ \times 10^\circ$ sinusoidal grid. Each integer count is multiplied by $0.1$ to convert into physical radiance ($\text{nW}\cdot\text{cm}^{-2}\cdot\text{sr}^{-1}$), and invalid/fill values ($\ge 65535$) are masked out before reprojection to Nagpur's UTM grid:
+\begin{lstlisting}[caption={Radiometric Scaling \& QA Masking (src/blackmarble.py)}]
+# Convert VNP46 uint16 counts to physical radiance (0.1 nW/cm^2/sr)
+arr = raw_band.astype(np.float32)
+arr[(arr >= 65535.0) | (arr < 0.0)] = np.nan
+radiance = arr * 0.1
+\end{lstlisting}

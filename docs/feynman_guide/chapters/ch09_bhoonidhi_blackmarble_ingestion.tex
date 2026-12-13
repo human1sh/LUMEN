@@ -1,0 +1,71 @@
+\chapter{Sovereign Data Ingestion: ISRO Bhoonidhi \& NASA Black Marble}
+
+\begin{plainbox}
+Before any neural network runs, two completely different space agencies—ISRO in India and NASA in the United States—have to agree on every square meter of Nagpur. This chapter explains how \texttt{src/bhoonidhi.py} and \texttt{src/blackmarble.py} fetch, cloud-screen, and calibrate raw satellite archives automatically.
+\end{plainbox}
+
+\section{ISRO Bhoonidhi STAC API \& Cloud Screening (\texttt{src/bhoonidhi.py})}
+ISRO's NRSC Bhoonidhi portal (\texttt{https://bhoonidhi-api.nrsc.gov.in}) exposes a STAC search endpoint (\texttt{/data/search}) authenticated via JWT tokens (\texttt{/auth/token}).
+\begin{pitfallbox}[Why Quicklook Cloud Screening Matters]
+Bhoonidhi's STAC metadata often omits the \texttt{eo:cloud\_cover} field! If you blindly download the newest scene, you may pull a monsoon image covered in white clouds. \texttt{BhoonidhiClient.pick\_clearest\_scene()} downloads lightweight quicklook thumbnails first and scores bright-white cloud fraction before downloading the full multi-hundred-megabyte ZIP archive.
+\end{pitfallbox}
+
+\section{NASA Black Marble CMR Ingestion (\texttt{src/blackmarble.py})}
+For Nagpur's 8-year timeline (\texttt{2018--2025}) plus the \texttt{Nov 2026} monthly anchor (\texttt{VNP46A3}), \texttt{fetch\_city\_blackmarble\_stack()} queries NASA Common Metadata Repository (CMR), downloads \texttt{.h5} granules, and extracts calibrated GeoTIFFs scaled to $0.1\,\text{nW}\cdot\text{cm}^{-2}\cdot\text{sr}^{-1}$.
+
+\section{Sovereign Expansion Roadmap: Cartosat-3 \& EOS-04 SAR}
+Under the Indian Space Policy (2023), $5\,\text{m}$ and coarser data (\texttt{LISS-3}, \texttt{LISS-4}) is open and free, while sub-$5\,\text{m}$ data (\textbf{Cartosat-3} at $0.28\,\text{m}$ PAN / $1.1\,\text{m}$ MX, and \textbf{EOS-04} SAR at $\sim 3\,\text{m}$) is free for verified Government Entities like NMC:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Point 1 (Solar + Roads):} Add \texttt{EOS-04\_SAR-FRS1\_L2A} (already registered in \texttt{ISRO\_COLLECTIONS}) to separate flat asphalt roads (low specular backscatter) from buildings (double-bounce backscatter), fulfilling ISRO \texttt{Topic16.pdf} Section 4a.
+  \item \textbf{Point 2 (Property Card UPID):} Use Cartosat-3 ($0.28\,\text{m}$) to resolve individual roofs in dense Gandhibagh/Mangalwari lanes.
+  \item \textbf{Point 4 (Gardens \& Grounds):} Combine LISS-4 ($5.0\,\text{m}$) / Cartosat-3 with LISS-3 SWIR ($24\,\text{m}$) to separate bare soil grounds from concrete roofs.
+\end{itemize}
+
+\section{ISRO Bhoonidhi Authentication \& STAC Search (\texttt{src/bhoonidhi.py})}
+\begin{lstlisting}[caption={Bhoonidhi STAC Search Client (src/bhoonidhi.py)}]
+class BhoonidhiClient:
+    def authenticate(self) -> str:
+        payload = json.dumps({
+            "userId": self.user_id,
+            "password": self.password,
+            "grant_type": "password",
+        }).encode("utf-8")
+        # POST /auth/token -> caches JWT bearer token
+
+    def search_scenes(self, bbox, sensor="liss3", limit=10):
+        collection = ISRO_COLLECTIONS.get(sensor.lower(), sensor)
+        payload = json.dumps({
+            "collections": [collection],
+            "bbox": list(bbox),
+            "limit": limit,
+        }).encode("utf-8")
+        # POST /data/search -> returns GeoJSON STAC features
+\end{lstlisting}
+
+\section{Indian Space Policy (2023): Open vs. Government Entity Tiers}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Sensor} & \textbf{Resolution} & \textbf{Bands} & \textbf{Access Policy} \\
+\midrule
+LISS-3 BOA & $24\,\text{m}$ & G, R, NIR, SWIR & Free \& Open (all users) \\
+LISS-4 MX70 & $5.0\,\text{m}$ & G, R, NIR & Free / Open tier \\
+EOS-04 SAR & $\sim 3.0\,\text{m}$ & C-band SAR & Free for Govt (NMC) \\
+Cartosat-3 & $0.28\,\text{m}$ PAN / $1.1\,\text{m}$ MX & PAN + B, G, R, NIR & Free for Govt (NMC) / Priced NGE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Low-RAM Tiled Full-Scene Inference (\texttt{src/infer.py})}
+A full city scene cannot always fit into RAM as one giant 5-channel float32 tensor—especially when scaling up to $5.0\,\text{m}$ LISS-4 or $0.28\,\text{m}$ Cartosat-3. \texttt{src/infer.py} slides $256 \times 256$ HR windows across the scene and writes outputs straight into a chunked GeoTIFF.
+
+\begin{toybox}[Work It Out By Hand: Why Tiling Is Mandatory for Cartosat-3]
+Compare the memory of a 4-band float32 raster ($4\text{ bytes/value}$) over Nagpur ($\approx 22\,\text{km} \times 24\,\text{km}$):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{At $24\,\text{m}$ (LISS-3):} $1{,}008 \times 976 \times 4 \times 4\text{ B} \approx \mathbf{15.7\,\text{MB}}$ (fits easily in RAM).
+  \item \textbf{At $5.0\,\text{m}$ (LISS-4):} $4{,}884 \times 4{,}704 \times 4 \times 4\text{ B} \approx \mathbf{368\,\text{MB}}$ (manageable, heavy with U-Net activations).
+  \item \textbf{At $0.28\,\text{m}$ (Cartosat-3):} $\sim 80{,}000 \times 85{,}000 \times 4 \times 4\text{ B} \approx \mathbf{108.8\,\text{GB}}$! Loading that at once crashes any workstation—Cloud-Optimized GeoTIFF (COG) windowed tiling is mandatory.
+\end{itemize}
+\end{toybox}

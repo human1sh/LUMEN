@@ -1,0 +1,45 @@
+\chapter{Interview \& Government Defense Playbook}
+
+\begin{plainbox}
+This appendix prepares you to defend \texttt{LUMEN} cold—both in front of \textbf{Nagpur Municipal Corporation (NMC) leadership} and in \textbf{SpaceTech / GeoAI technical interviews} (Pixxel, SatSure, GalaxEye, KaleidEO).
+\end{plainbox}
+
+\section{Tough Technical Questions (Startup Interviews)}
+\begin{enumerate}[leftmargin=1.5em, itemsep=6pt]
+  \item \textbf{``Walk me through how you enforce flux conservation in \texttt{LUMEN}.''} \\
+  \textit{Answer:} Two ways simultaneously: (1) Inside \texttt{DualBranchPhysicsUNet.forward()}, we multiply a smooth bilinear VIIRS anchor by a bounded allocation weight $w \in [0.002, 1.0]$ and normalize each $16\times 16$ block by its mean ($\text{scale\_corr} = I_{\text{LR}} / (\text{AvgPool}_{16}(I_{\text{raw}}) + 10^{-3})$). (2) During training, \texttt{PSFBlockForwardOperator} blurs with $G_{\sigma=1.5}$ and pools by $16\times$, and $\mathcal{L}_{\text{flux}}$ ($w=12.0$) penalizes any deviation from $I_{\text{LR}}$. Result: $0.223\%$ block flux error on held-out Nagpur.
+  \item \textbf{``Why did Optical-Index beat you on Built-Up AUC (0.969 vs. 0.846)?''} \\
+  \textit{Answer:} Because Built-Up AUC thresholds \texttt{NDVI < 0.25}, and Optical-Index mechanically multiplies VIIRS by $(1-\text{NDVI})$. It wins that proxy metric by construction while still leaking $52.18$ NTL onto water. LUMEN cuts water skyglow $6.5\times$ further ($8.06$ NTL) and wins Wald's Protocol ($26.86$ vs. $19.58\,\text{dB}$ PSNR) against true physical VIIRS.
+  \item \textbf{``How do you prevent spatial data leakage?''} \\
+  \textit{Answer:} We group $256\times 256$ tiles into $2\times 2$ macro-blocks ($12.29\,\text{km}\times 12.29\,\text{km}$) before splitting 70/15/15, and we hold Nagpur 100\% unseen during 4-city training.
+\end{enumerate}
+
+\section{Tough Municipal Questions (NMC Leadership)}
+\begin{enumerate}[leftmargin=1.5em, itemsep=6pt]
+  \item \textbf{``Can satellites tell us which exact pole is fused?''} \\
+  \textit{Answer:} No—satellites pass at $\sim$1:30 AM at $24\,\text{m}$ resolution, so they cannot diagnose individual pole wiring. Instead, LUMEN acts as a \textbf{Step 1 Triage Engine} that isolates the Top-20 dark-spot clusters ($10.30\,\text{ha}$) and 4 darkening blackspots, cutting NMC field-survey effort by $80\%+$.
+  \item \textbf{``Why did Gandhibagh and Mangalwari score worst on SPMDI?''} \\
+  \textit{Answer:} Both combine high chronic darkness ($41.6\%$ and $46.5\%$), 8-year declining trends ($37.2\%$ and $35.6\%$), and high intra-zone Gini inequality ($>0.71$)—meaning main arteries are bright while dense heritage inner lanes remain dark.
+\end{enumerate}
+
+\section{More High-Signal Questions (Data, Edge \& Scale)}
+\begin{enumerate}[leftmargin=1.5em, itemsep=6pt]
+  \item \textbf{``How do you handle clouds on ISRO Bhoonidhi scenes when metadata omits cloud cover?''} \\
+  \textit{Answer:} \texttt{BhoonidhiClient.pick\_clearest\_scene()} downloads lightweight quicklook PNGs first and scores bright-white cloud pixel fraction inside the AOI bounding box before fetching the full ZIP.
+  \item \textbf{``Why did you choose Dynamic INT8 quantization and how did you verify it didn't break physics?''} \\
+  \textit{Answer:} Dynamic INT8 shrinks model size $3.2\times$ ($926.6\,\text{KB} \to 290.2\,\text{KB}$) for CPU-only municipal laptops, and because the final layer performs block-level flux normalization, relative flux error stays at $0.028\%$.
+  \item \textbf{``What is the single biggest upgrade remaining for \texttt{Topic16.pdf}?''} \\
+  \textit{Answer:} Fusing \texttt{EOS-04} SAR backscatter ($\sim 3\,\text{m}$) with Cartosat-3 ($0.28\,\text{m}$) so flat asphalt roads (dark in SAR) are cleanly separated from rooftops (bright double-bounce in SAR).
+\end{enumerate}
+
+\section{Quick CLI Command Reference (\texttt{main.py})}
+\begin{lstlisting}[language=bash,caption={Core LUMEN CLI Commands}]
+# Run full unit \& artifact verification suite (23 tests)
+pytest -q
+
+# Re-run Nagpur 8-year audit, safety trends, and 5.0m LISS-4 zooms
+python main.py nmc_audit nmc_trends nagpur_liss4
+
+# Run any Indian city zero-shot via ISRO Bhoonidhi
+python main.py city --place "Pune, India" --sensor liss3
+\end{lstlisting}

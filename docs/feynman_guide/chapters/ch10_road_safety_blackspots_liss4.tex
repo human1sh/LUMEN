@@ -1,0 +1,50 @@
+\chapter{Road-Safety Blackspots \& 5.0 m LISS-4 Street Zooms}
+
+\begin{plainbox}
+A $24\,\text{m}$ pixel tells a zone engineer \emph{which neighborhood} is dark. A $5.0\,\text{m}$ ISRO LISS-4 zoom shows \emph{which exact street corner and T-junction} needs a solar high-mast pole.
+\end{plainbox}
+
+\section{Nagpur Traffic Police Blackspots vs. Control Intersections}
+In \texttt{src/nmc\_safety\_trends.py}, we evaluate $500\,\text{m}$ buffers around \textbf{10 official Nagpur Traffic Police accident blackspots} against \textbf{9 matched central arterial control intersections} across 2018--2025:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{5 Brightening / Remediated Blackspots:} MIDC Hingna / IC Square ($+181.5\%$), Wadi / 8th Mile ($+116.8\%$, $3.1\%$ dark), Khapri Naka ($+50.6\%$), Kalamna Market ($+34.9\%$), and Bhandewadi/Pardi ($+12.7\%$)—coinciding with Nagpur's road fatality drop from $345$ (2024) to $270$ (2025).
+  \item \textbf{4 Darkening Blackspots (Urgent Phase-1 Solar High-Mast Targets):} \textbf{Hingna T-Point} ($-31.4\%$, $25.0\%$ dark), \textbf{Indora Chowk} ($-24.4\%$), \textbf{Dighori Naka} ($-16.5\%$), and \textbf{Mankapur Square} ($-14.7\%$, $50.0\%$ under-lit built-up).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/nagpur_accident_lighting_correlation.png}
+\caption{Road-safety lighting audit: 10 official Nagpur Traffic Police blackspots vs. 9 central arterial control intersections (2018--2025).}
+\end{figure}
+
+\section{Radial Urban Profile \& Phase-1 Solar Investment Curve}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../../outputs/figures/nagpur_radial_urban_profile.png}
+\caption{Radial distance profile from Nagpur Zero Mile Stone ($21.1498^\circ\text{N}, 79.0806^\circ\text{E}$): comparing 2018, 2020 COVID trough, and 2025 expansion.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../../outputs/figures/nagpur_phase1_solar_investment_curve.png}
+\caption{Phase-1 solar streetlight investment curve: targeting the Top-20 dark-spot clusters captures maximum dark-area remediation per rupee.}
+\end{figure}
+
+\section{5.0 m ISRO LISS-4 Street-Level Navigation (\texttt{src/nmc\_liss4.py})}
+Repurposing Nagpur's $5.0\,\text{m}$ LISS-4 MX70 scene ($4884 \times 4704$ px, $100\%$ valid) resolves $135.79\,\text{km}^2$ of unmixed impervious roads and blocks for street-level pole placement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../../outputs/figures/nagpur_liss4_5_8m_priority_zooms.png}
+\caption{5.0 m ISRO LISS-4 priority street zooms over Gandhibagh \#1, Mangalwari Critical Pocket, Mankapur Square, and Hingna T-Point.}
+\end{figure}
+
+\section{Honest Statistics: Mann-Whitney $U$ \& Spearman $\rho$}
+In \texttt{src/nmc\_safety\_trends.py}, we test whether the 10 Traffic Police blackspots are systematically darker than the 9 control intersections using non-parametric tests (which do not assume Gaussian distributions):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Blackspot vs. Control Mean of Medians (2025):} $367.78$ vs. $466.62$ NTL ($p = 0.2057$, Mann-Whitney $U$).
+  \item \textbf{Mean 8-Year Slope:} $+17.92\,\text{NTL/yr}$ (blackspots) vs. $+37.59\,\text{NTL/yr}$ (controls, $p = 0.1309$).
+\end{itemize}
+\begin{pitfallbox}[Why $p > 0.05$ Is an Honest, Valuable Finding]
+Why isn't the group difference $p < 0.05$? Because \textbf{5 of the 10 blackspots were already upgraded} with high-mast lights (e.g., MIDC Hingna $+181.5\%$, Wadi $+116.8\%$), pulling the blackspot group average up! Reporting both the 5 remediated sites and the 4 darkening sites ($-14.7\%$ to $-31.4\%$) builds massive credibility with NMC and Traffic Police officials because we never cherry-pick statistics.
+\end{pitfallbox}

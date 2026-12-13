@@ -1,24 +1,65 @@
 \chapter{The Dual-Branch Physics-Guided U-Net}
 
 \begin{plainbox}
-Our neural network has only \texttt{222,158} parameters—tiny enough to run in 30 milliseconds on a standard laptop CPU. Why? Because it does not have to ``invent'' radiance from scratch; it only learns \emph{how to redistribute} the existing VIIRS radiance onto optical roads and buildings.
+Our neural network has only \texttt{222,158} parameters—tiny enough to run in $30\,\text{ms}$ on a standard laptop CPU. Why? Because it does not have to ``invent'' radiance from scratch; it only learns \emph{how to redistribute} the existing VIIRS radiance onto optical roads and buildings.
 \end{plainbox}
 
 \section{Two Encoders, One Physics-Projected Output}
-\texttt{DualBranchPhysicsUNet} (\texttt{src/model.py}) takes two inputs:
+\texttt{DualBranchPhysicsUNet} (\texttt{src/model.py}) processes daytime geometry and nighttime radiance in separate encoders before fusing them in a shared decoder:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Branch A (Optical Encoder):} $5$ HR channels at $24\,\text{m}$: $[\text{Green}, \text{Red}, \text{NIR}, \text{NDVI}, \text{MNDWI}]$.
-  \item \textbf{Branch B (NTL Radiance Encoder):} $1$ channel $\log(1 + I_{\text{LR}})$ bilinearly upsampled to $24\,\text{m}$.
+  \item \textbf{Branch A (Optical Encoder):} $5$ HR channels at $24\,\text{m}$: $[\text{Green}, \text{Red}, \text{NIR}, \text{NDVI}, \text{MNDWI}]$, channels $[12, 24, 48, 72]$.
+  \item \textbf{Branch B (NTL Radiance Encoder):} $1$ channel $\log(1 + I_{\text{LR}})$ bilinearly upsampled to $24\,\text{m}$, channels $[6, 12, 24, 36]$.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.65cm,
+  enc/.style={rectangle, draw=PrimaryNavy, fill=SoftBg, rounded corners=3pt, minimum width=2.4cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+  dec/.style={rectangle, draw=EOCyan, fill=EOBg, rounded corners=3pt, minimum width=2.5cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={-{Stealth[length=2mm]}, thick, PrimaryNavy}
+]
+  \node[enc] (o1) {Opt Enc 1\\($5 \to 12$)};
+  \node[enc, right=of o1] (o2) {Opt Enc 2\\($12 \to 24$)};
+  \node[enc, right=of o2] (o3) {Opt Enc 3\\($24 \to 48$)};
+  \node[enc, right=of o3] (ob) {Opt Bot\\($48 \to 72$)};
+
+  \node[enc, below=0.9cm of o1] (n1) {NTL Enc 1\\($1 \to 6$)};
+  \node[enc, right=of n1] (n2) {NTL Enc 2\\($6 \to 12$)};
+  \node[enc, right=of n2] (n3) {NTL Enc 3\\($12 \to 24$)};
+  \node[enc, right=of n3] (nb) {NTL Bot\\($24 \to 36$)};
+
+  \node[dec, right=0.8cm of $(ob)!0.5!(nb)$] (fuse) {Bottleneck Fuse\\($108 \to 72$)};
+  \node[dec, below=0.6cm of fuse] (head) {BilinearUp Dec\\$\to (w, \gamma)$};
+
+  \draw[arrow] (o1)--(o2)--(o3)--(ob);
+  \draw[arrow] (n1)--(n2)--(n3)--(nb);
+  \draw[arrow] (ob.east) -| (fuse.north);
+  \draw[arrow] (nb.east) -| (fuse.south);
+  \draw[arrow] (fuse) -- (head);
+\end{tikzpicture}
+\caption{\texttt{DualBranchPhysicsUNet} architecture ($222{,}158$ parameters). Depthwise-separable \texttt{ConvBlock}s keep CPU and INT8 inference fast, while \texttt{BilinearUp} prevents checkerboard artifacts.}
+\end{figure}
+
+\section{Bounded Physical Heads \& Smooth Flux Projection}
 Instead of raw transposed convolutions (which cause checkerboard grids), the decoder uses \texttt{BilinearUp} (bilinear resize + $1\times 1$ conv) and outputs two bounded physical fields:
 \begin{align}
 w(x,y) &= 0.002 + 0.998 \cdot \sigma(\text{logit}_0) \in [0.002, 1.0] \\
 \gamma(x,y) &= 1.0 + 0.06 \cdot \tanh(\text{logit}_1) \in [0.94, 1.06]
 \end{align}
+Then we anchor the prediction to the smooth bilinear VIIRS field $I_{\text{bilin}}$ and apply local block-level flux normalization:
+\[
+I_{\text{raw}} = I_{\text{bilin}} \cdot w, \qquad
+\hat{I}_{\text{HR}} = I_{\text{raw}} \cdot \text{NearestUp}_{16}\!\left(\frac{I_{\text{LR}}}{\text{AvgPool}_{16}(I_{\text{raw}}) + 10^{-3}}\right) \cdot \gamma
+\]
 
 \begin{pitfallbox}[Preventing Dirac Spike Collapse \& INT8 Instability]
-If $w(x,y)$ were allowed to hit $0.0$ everywhere except one pixel per block, the network could dump 100\% of a $384\,\text{m}$ block's light into a single $24\,\text{m}$ pixel (a Dirac spike), satisfying flux conservation while destroying spatial realism. Clamping $w \ge 0.002$ and multiplying by the smooth bilinear anchor $I_{\text{bilin}}$ before local flux normalization eliminates block seams and keeps INT8 quantization stable!
+If $w(x,y)$ were allowed to hit $0.0$ everywhere except one pixel per block, the network could dump 100\% of a $384\,\text{m}$ block's light into a single $24\,\text{m}$ pixel (a Dirac spike), satisfying flux conservation while destroying spatial realism. Clamping $w \ge 0.002$ and multiplying by the smooth bilinear anchor $I_{\text{bilin}}$ eliminates coarse block seams and keeps INT8 quantization stable!
 \end{pitfallbox}
+
+\begin{toybox}[{Work It Out By Hand: Why $\gamma \in [0.94, 1.06]$ Exists}]
+Suppose the local flux-normalization ratio $\frac{I_{\text{LR}}}{\text{AvgPool}_{16}(I_{\text{raw}})}$ makes the exact block average match $I_{\text{LR}}$, but the Gaussian PSF blur $G_{\sigma=1.5}$ slightly leaks light across the border into a bright neighboring block. The bounded gain $\gamma \in [0.94, 1.06]$ gives the network a tiny $\pm 6\%$ degree of freedom to compensate for PSF boundary spillover without ever drifting far from conservation!
+\end{toybox}
 
 \section{Exact Forward Projection (\texttt{src/model.py})}
 \begin{lstlisting}[caption={Smooth Bilinear-Anchored Flux Projection (src/model.py)}]
@@ -32,5 +73,35 @@ ntl_bilin = torch.clamp(
 raw_hr = ntl_bilin * alloc_w
 raw_blk = F.avg_pool2d(raw_hr, kernel_size=self.scale, stride=self.scale)
 scale_corr = ntl_pos / (raw_blk + 1e-3)
-pred_hr = raw_hr * F.interpolate(scale_corr, scale_factor=self.scale, mode="nearest") * gamma
+scale_corr_up = F.interpolate(scale_corr, scale_factor=self.scale, mode="nearest")
+
+pred_hr = raw_hr * scale_corr_up * gamma
+return torch.clamp(pred_hr, min=0.0)
 \end{lstlisting}
+
+\begin{checkbox}
+Why do we replace \texttt{ConvTranspose2d} with \texttt{F.interpolate(..., mode="bilinear") + Conv2d(1x1)} in \texttt{BilinearUp}? (Answer in Appendix B.)
+\end{checkbox}
+
+\section{Layer-by-Layer Tensor Shapes \& Parameter Budget (\texttt{222,158} Params)}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Stage} & \textbf{Optical Branch A} & \textbf{NTL Branch B} & \textbf{Role} \\
+\midrule
+Input & $(B, 5, 256, 256)$ & $(B, 1, 16, 16) \to 256^2$ & $24\,\text{m}$ optics + $\log(1+I_{\text{LR}})$ \\
+Enc 1 & $(B, 12, 256, 256)$ & $(B, 6, 256, 256)$ & Fine road/roof edges \\
+Enc 2 ($\div 2$) & $(B, 24, 128, 128)$ & $(B, 12, 128, 128)$ & Block \& lane structure \\
+Enc 3 ($\div 4$) & $(B, 48, 64, 64)$ & $(B, 24, 64, 64)$ & Neighborhood context \\
+Bottleneck ($\div 8$) & $(B, 72, 32, 32)$ & $(B, 36, 32, 32)$ & Fused ($108 \to 72$ ch) \\
+Decoder 3 $\to$ 1 & $(B, 48) \to (B, 24) \to (B, 12)$ & --- & \texttt{BilinearUp} + skip concat \\
+Physics Head & $(B, 2, 256, 256)$ & --- & $w \in [0.002, 1.0]$, $\gamma \in [0.94, 1.06]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{toybox}[Why Depthwise-Separable Convolutions Are $\sim 8\times$ Faster on CPU]
+A standard $3\times 3$ convolution mapping $48 \to 48$ channels requires $3 \times 3 \times 48 \times 48 = \mathbf{20{,}736}$ multiplications per pixel. Splitting it into a $3\times 3$ depthwise conv ($3\times 3\times 48 = 432$) plus a $1\times 1$ pointwise conv ($48\times 48 = 2{,}304$) needs only $\mathbf{2{,}736}$ multiplications—nearly \textbf{$8\times$ fewer FLOPs} with almost identical accuracy!
+\end{toybox}

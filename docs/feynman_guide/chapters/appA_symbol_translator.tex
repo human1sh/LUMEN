@@ -1,20 +1,23 @@
 \chapter{Symbol-to-Code Translator}
 
-\begin{table}[h!]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}llX@{}}
+\begin{longtable}{@{}p{2.8cm}p{4.0cm}p{7.4cm}@{}}
 \toprule
-\textbf{Math Symbol} & \textbf{Python Variable} & \textbf{File \& Meaning} \\
+\textbf{Math Symbol} & \textbf{Python Variable} & \textbf{File \& Physical Meaning} \\
 \midrule
-$G_{\sigma}$ & \texttt{self.psf\_kernel} & \texttt{src/physics.py}: 2D Gaussian PSF kernel ($\sigma=1.5\,\text{px}$) \\
-$\hat{I}_{\text{LR}}$ & \texttt{pred\_lr\_psf} & \texttt{src/physics.py}: PSF-blurred + $16\times$ block-pooled prediction \\
-$w(x,y)$ & \texttt{alloc\_w} & \texttt{src/model.py}: Bounded emission weight $\in [0.002, 1.0]$ \\
-$\gamma(x,y)$ & \texttt{gamma} & \texttt{src/model.py}: Bounded PSF gain $\in [0.94, 1.06]$ \\
-$\text{MNDWI}$ & \texttt{optical[:, 4:5]} & \texttt{src/bhoonidhi.py}: $(\text{Green}-\text{SWIR})/(\text{Green}+\text{SWIR})$ \\
-$\text{NDVI}$ & \texttt{optical[:, 3:4]} & \texttt{src/preprocessing.py}: $(\text{NIR}-\text{Red})/(\text{NIR}+\text{Red})$ \\
-$\beta$ (OLS slope) & \texttt{slope} & \texttt{src/nmc\_safety\_trends.py}: Annual NTL trend (2018--2025) \\
-$\text{SPMDI}$ & \texttt{spmdi\_negligence\_index} & \texttt{src/nmc\_safety\_trends.py}: Zone deficit score ($0\text{--}100$) \\
+\endhead
+$G_{\sigma}$ & \texttt{self.psf\_kernel} & \texttt{src/physics.py}: Normalized 2D Gaussian PSF kernel ($\sigma=1.5\,\text{px}$, $11\times 11$). \\
+$\hat{I}_{\text{LR}}$ & \texttt{pred\_lr\_psf} & \texttt{src/physics.py}: PSF-blurred + $16\times$ block-pooled prediction on $384\,\text{m}$ grid. \\
+$\bar{I}_{\text{blk}}$ & \texttt{pred\_lr\_blk} & \texttt{src/physics.py}: Exact $16\times 16$ block average without PSF blur. \\
+$w(x,y)$ & \texttt{alloc\_w} & \texttt{src/model.py}: Bounded emission weight $\in [0.002, 1.0]$ preventing Dirac collapse. \\
+$\gamma(x,y)$ & \texttt{gamma} & \texttt{src/model.py}: Bounded PSF boundary gain $\in [0.94, 1.06]$. \\
+$I_{\text{bilin}}$ & \texttt{ntl\_bilin} & \texttt{src/model.py}: Smooth bilinear VIIRS anchor preventing coarse block seams. \\
+$\text{MNDWI}$ & \texttt{optical[:, 4:5]} & \texttt{src/bhoonidhi.py}: $(\text{Green}-\text{SWIR})/(\text{Green}+\text{SWIR}) > 0$ for water. \\
+$\text{NDVI}$ & \texttt{optical[:, 3:4]} & \texttt{src/preprocessing.py}: $(\text{NIR}-\text{Red})/(\text{NIR}+\text{Red}) > 0.45$ for dense veg. \\
+$\mathcal{L}_{\text{flux}}$ & \texttt{loss\_flux} & \texttt{src/physics.py}: Radiance conservation loss ($w=12.0$). \\
+$\mathcal{L}_{\text{water}}$ & \texttt{loss\_water} & \texttt{src/physics.py}: Convex linear water suppression ($w=6.0$). \\
+$\mathcal{L}_{\text{veg}}$ & \texttt{loss\_veg} & \texttt{src/physics.py}: Convex linear vegetation suppression ($w=3.0$). \\
+$\mathcal{L}_{\text{TV-edge}}$ & \texttt{loss\_tv} & \texttt{src/physics.py}: Optical edge-aware smoothness ($w=0.40$). \\
+$\beta$ (OLS slope) & \texttt{slope} & \texttt{src/nmc\_safety\_trends.py}: Annual NTL trend (2018--2025, units/yr). \\
+$\text{SPMDI}$ & \texttt{spmdi\_negligence\_index} & \texttt{src/nmc\_safety\_trends.py}: Zone deficit score ($0\text{--}100$). \\
 \bottomrule
-\end{tabularx}
-\end{table}
+\end{longtable}

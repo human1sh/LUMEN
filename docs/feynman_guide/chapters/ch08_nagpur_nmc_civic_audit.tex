@@ -1,20 +1,83 @@
 \chapter{From 24 m Pixels to NMC Policy: The Nagpur Civic Audit}
 
 \begin{plainbox}
-Municipal commissioners do not fund neural networks—they fund \textbf{streetlights in dark lanes and safer junctions}. This chapter shows how \texttt{nmc\_audit.py}, \texttt{nmc\_safety\_trends.py}, and \texttt{nmc\_liss4.py} turn $24\,\text{m}$ HD-NTL maps into actionable NMC Budget SNO. 53 deliverables.
+Municipal commissioners do not fund neural networks—they fund \textbf{streetlights in dark lanes and safer junctions}. This chapter shows how \texttt{nmc\_audit.py} and \texttt{nmc\_safety\_trends.py} turn $24\,\text{m}$ HD-NTL maps into NMC Budget SNO. 53 deliverables across all 10 administrative zones.
 \end{plainbox}
 
-\section{8-Year OLS Trend \& The SPMDI Neglect Index (2018--2025)}
-Running pixel-wise Ordinary Least Squares ($\hat{y}_t = \alpha + \beta t$, Student-$t$ test at $p < 0.10$) across 8 homogeneous years of \texttt{VNP46A4.002} reveals:
-\begin{itemize}[leftmargin=1.5em]
-  \item Citywide built-up NTL grew \textbf{+24.9\%} (2018 $\to$ 2025), with 55.7\% of built-up pixels brightening.
-  \item Yet \textbf{14.9\%} of built-up pixels darkened—heavily concentrated in \textbf{Gandhibagh (37.2\%)}, \textbf{Mangalwari (35.6\%)}, and \textbf{Hanuman Nagar (35.0\%)}.
-\end{itemize}
-The \textbf{Streetlight Provisioning \& Maintenance Deficit Index (SPMDI, 0--100)} combines four interpretable components per NMC zone:
+\section{Pixel-Wise OLS Trends (2018--2025)}
+In \texttt{src/nmc\_safety\_trends.py}, we stack 8 annual $24\,\text{m}$ HD-NTL maps ($t \in \{2018,\dots,2025\}$) and fit an Ordinary Least Squares line at every pixel:
+\[
+\hat{y}_t = \alpha + \beta t, \qquad
+\beta = \frac{\sum (t - \bar{t})(y_t - \bar{y})}{\sum (t - \bar{t})^2}, \qquad
+t\text{-stat} = \frac{\beta}{\text{SE}(\beta)}
+\]
+Using a two-sided Student-$t$ test ($p < 0.10$, $\text{df} = 6$), \textbf{55.7\%} of Nagpur's built-up area brightened (\textbf{44.6\%} statistically significant), while \textbf{14.9\%} darkened—concentrated in \textbf{Gandhibagh (37.2\%)}, \textbf{Mangalwari (35.6\%)}, and \textbf{Hanuman Nagar (35.0\%)}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/nagpur_streetlight_trend_map.png}
+\caption{Pixel-wise 8-year OLS streetlight trend map across Nagpur (2018--2025, $24\,\text{m}$).}
+\end{figure}
+
+\section{The SPMDI Neglect Index (0--100) \& Top-20 Dark-Spots}
+The \textbf{Streetlight Provisioning \& Maintenance Deficit Index (SPMDI, 0--100)} weights four transparent civic indicators per NMC zone:
 \[
 \text{SPMDI} = 0.30\,\text{ChronicDark\%} + 0.25\,\text{Declining\%} + 0.20\,\text{Gini} + 0.25\,\text{MedianDeficit\%}
 \]
-This ranks \textbf{Mangalwari (Z10, 71.8)}, \textbf{Gandhibagh (Z6, 65.6)}, and \textbf{Hanuman Nagar (Z3, 58.2)} as top-priority zones, while \textbf{Dharampeth (Z2, 23.8)} is the best-lit.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rlrrrrrl@{}}
+\toprule
+\textbf{Rank} & \textbf{NMC Zone} & \textbf{Dark\%} & \textbf{Declining\%} & \textbf{Gini} & \textbf{Deficit\%} & \textbf{SPMDI $\downarrow$} & \textbf{Tier} \\
+\midrule
+1 & \textbf{Mangalwari (Z10)} & 46.5\% & 35.6\% & 0.713 & 82.9\% & \textbf{71.8} & Critical Deficit \\
+2 & \textbf{Gandhibagh (Z6)} & 41.6\% & 37.2\% & 0.726 & 67.1\% & \textbf{65.6} & Critical Deficit \\
+3 & \textbf{Hanuman Nagar (Z3)} & 38.3\% & 35.0\% & 0.707 & 49.5\% & \textbf{58.2} & High Deficit \\
+4 & \textbf{Dhantoli (Z4)} & 33.2\% & 10.0\% & 0.723 & 68.0\% & \textbf{53.9} & High Deficit \\
+10 & \textbf{Dharampeth (Z2)} & 16.4\% & 3.2\% & 0.661 & 0.0\% & \textbf{23.8} & Low Deficit \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Traffic Police Blackspots \& 5.0 m LISS-4 Street Zooms}
-Evaluating $500\,\text{m}$ buffers around 10 official Nagpur Traffic Police blackspots flags **4 darkening blackspots** for Phase-1 solar high-mast upgrades: \textbf{Hingna T-Point} ($-31.4\%$), \textbf{Indora Chowk} ($-24.4\%$), \textbf{Dighori Naka} ($-16.5\%$), and \textbf{Mankapur Square} ($-14.7\%$, $50\%$ under-lit built-up). Overlaying the $24\,\text{m}$ dark-spot polygons onto \textbf{5.0 m ISRO LISS-4} resolves $135.79\,\text{km}^2$ of impervious roads and lanes for exact pole placement.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../../outputs/figures/nagpur_spmdi_ward_negligence.png}
+\caption{SPMDI neglect ranking across all 10 NMC zones and the Top-20 SNO. 53 dark-spot register.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../../outputs/figures/nagpur_darkspots_overview.png}
+\caption{Citywide $24\,\text{m}$ HD-NTL overlay with SNO. 53 Top-20 contiguous dark-spot clusters ($10.30\,\text{ha}$).}
+\end{figure}
+
+\begin{checkbox}
+Why does \text{SPMDI} include the intra-zone \textbf{Gini coefficient} alongside median brightness? (Answer in Appendix B.)
+\end{checkbox}
+
+\section{Zone Trajectories (2018--2025) \& By-Hand Gini / OLS}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/nagpur_zone_trajectories_2018_2025.png}
+\caption{8-year built-up NTL trajectories across all 10 NMC zones (2018--2025): outer zones grew steadily while Mangalwari and Gandhibagh lagged.}
+\end{figure}
+
+\begin{toybox}[Work It Out By Hand: Gini Inequality on 4 Pixels]
+Suppose Zone A has 4 built-up pixels with brightness $(100, 100, 100, 100)$ (perfectly uniform), while Zone B has $(0, 0, 0, 400)$ (same mean $100$, but 3 pitch-dark lanes and 1 bright highway). Using sorted values $x_1 \le \dots \le x_n$:
+\[
+G = \frac{2 \sum_{i=1}^n i x_i}{n \sum_{i=1}^n x_i} - \frac{n+1}{n}
+\]
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Zone A:} $G = \frac{2(1\cdot 100 + 2\cdot 100 + 3\cdot 100 + 4\cdot 100)}{4 \cdot 400} - \frac{5}{4} = \frac{2000}{1600} - 1.25 = \mathbf{0.00}$ (perfect equality).
+  \item \textbf{Zone B:} $G = \frac{2(4\cdot 400)}{4 \cdot 400} - 1.25 = 2.00 - 1.25 = \mathbf{0.75}$ (severe inequality, matching Gandhibagh's $0.726$!).
+\end{itemize}
+\end{toybox}
+
+\begin{lstlisting}[caption={Exact Gini \& Pixel-Wise OLS Trend (src/nmc\_audit.py, src/nmc\_safety\_trends.py)}]
+def compute_gini(values: np.ndarray) -> float:
+    arr = np.sort(values[np.isfinite(values) \& (values >= 0.0)])
+    n = arr.size
+    idx = np.arange(1, n + 1, dtype=np.float64)
+    return float(np.clip((2.0 * np.sum(idx * arr)) / (n * np.sum(arr)) - (n + 1.0) / n, 0.0, 1.0))
+\end{lstlisting}

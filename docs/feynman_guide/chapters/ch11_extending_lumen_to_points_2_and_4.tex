@@ -1,0 +1,56 @@
+\chapter{Extending LUMEN to NMC Points 2 \& 4}
+
+\begin{plainbox}
+\texttt{LUMEN} is not a one-off script—it is NMC's \textbf{Step 1 Triage Engine}. The exact same UTM grid (\texttt{EPSG:32644}), 10 NMC Zone definitions, and ISRO Bhoonidhi ingestion extend cleanly into two companion municipal projects: \textbf{Unique Property Cards (Point 2)} and \textbf{Gardens, Grounds \& Vacant Land (Point 4)}.
+\end{plainbox}
+
+\section{Why Points 1, 2, and 4 Are Three Distinct ML Pipelines}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llll@{}}
+\toprule
+\textbf{Dimension} & \textbf{Point 1: LUMEN} & \textbf{Point 2: Property Card} & \textbf{Point 4: Gardens \& Grounds} \\
+\midrule
+\textbf{ML Task} & Physics super-resolution & Instance seg. + Record linkage & Multi-spectral LULC + Ranking \\
+\textbf{Min. Resolution} & $24\,\text{m}$ LISS-3 ($5\,\text{m}$ zoom) & $0.28\,\text{m}$ Cartosat-3 + CTS & $5.0\,\text{m}$ LISS-4 + $24\,\text{m}$ SWIR \\
+\textbf{Key Signal} & VIIRS NTL + \texttt{MNDWI} + SAR & Roof edges + Tax/CTS join & \texttt{NDVI}, \texttt{SAVI}, \texttt{BSI}, GLCM \\
+\textbf{NMC Alignment} & Budget SNO. 53 & NAKSHA / AMRUT Tax & AMRUT Master Plan \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The Physics of Separating Bare Soil from Concrete (Point 4)}
+Why can't we use RGB + NIR alone to find vacant developable grounds? Because a dry bare-soil playground and a flat concrete rooftop both have low \texttt{NDVI} ($<0.20$). By fusing $5.0\,\text{m}$ LISS-4 (or $1.1\,\text{m}$ Cartosat-3) with $24\,\text{m}$ LISS-3 SWIR, we compute the \textbf{Bare Soil Index (BSI)} and \textbf{GLCM texture}:
+\[
+\text{BSI} = \frac{(\text{SWIR} + \text{Red}) - (\text{NIR} + \text{Blue})}{(\text{SWIR} + \text{Red}) + (\text{NIR} + \text{Blue})}
+\]
+Combined with multi-year stability ($2018\text{--}2026$) and zone open-space deficit, Point 4 ranks the Top-20 developable grounds for Town Planning—cutting field-survey effort by $80\%+$ just like \texttt{LUMEN}.
+
+\section{Point 2 (Property Card UPID) \& Point 4 (Open-Space) Pipelines}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 0.8cm,
+  box/.style={rectangle, draw=PrimaryNavy, fill=SoftBg, rounded corners=4pt, minimum width=3.1cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick, PrimaryNavy}
+]
+  \node[box] (c3) {Cartosat-3 ($0.28\,\text{m}$)\\+ CTS / Tax Records};
+  \node[box, right=of c3, fill=EOBg, draw=EOCyan] (seg) {Roof Footprints\\+ Fuzzy Spatial Join};
+  \node[box, right=of seg, fill=ToyBg, draw=ToyGreen] (upid) {UPID Registry\\(\texttt{NMC-Z06-W14-...})};
+
+  \node[box, below=0.9cm of c3] (l4) {LISS-4 ($5\,\text{m}$) / Cartosat-3\\+ LISS-3 SWIR ($24\,\text{m}$)};
+  \node[box, right=of l4, fill=EOBg, draw=EOCyan] (lulc) {6-Class LULC\\(\texttt{NDVI}, \texttt{BSI}, GLCM)};
+  \node[box, right=of lulc, fill=ToyBg, draw=ToyGreen] (rank) {Top-20 Developable\\Grounds Register};
+
+  \draw[arrow] (c3) -- (seg) -- (upid);
+  \draw[arrow] (l4) -- (lulc) -- (rank);
+\end{tikzpicture}
+\caption{Companion NMC pipelines sharing \texttt{LUMEN}'s sovereign ISRO backbone: Point 2 (Property Card UPID) and Point 4 (Gardens, Grounds \& Vacant Land).}
+\end{figure}
+
+For Point 4, each candidate vacant ground is scored on a $0\text{--}100$ suitability scale combining physical geometry and municipal equity:
+\[
+\text{Suitability} = 0.30\,\text{AreaRegularity} + 0.30\,\text{ZoneOpenSpaceDeficit} + 0.20\,\text{RoadAccess} + 0.20\,\text{TemporalStability}
+\]
+Just like \texttt{SPMDI} in \texttt{LUMEN}, this turns raw satellite pixels into a ranked, QGIS-ready decision register for NMC Town Planning.

@@ -1,0 +1,84 @@
+\chapter{End-to-End Code Walkthrough: From CLI to GeoPackage}
+
+\begin{plainbox}
+When someone asks you in a technical interview to ``walk me through how \texttt{LUMEN} runs end-to-end,'' this chapter gives you the exact call graph from \texttt{main.py} down to every GeoTIFF, CSV, and QGIS GeoPackage.
+\end{plainbox}
+
+\section{Unified CLI Dispatch (\texttt{main.py})}
+Every stage in \texttt{LUMEN} is orchestrated through a single entrypoint, \texttt{main.py}. Passing \texttt{all} runs the standard training/evaluation pipeline, while Nagpur-specific stages (\texttt{blackmarble}, \texttt{nmc\_audit}, \texttt{nmc\_trends}, \texttt{nagpur\_liss4}) operate directly on \texttt{data/test/nagpur/} and write to \texttt{outputs/}:
+
+\begin{lstlisting}[caption={Stage Dispatch in main.py}]
+ALL_STAGES = ["preprocess", "baselines", "train", "train_wald", "eval", "onnx", "infer", "viz"]
+CHOICES = [
+    "all", "eda", "city", "blackmarble",
+    "nmc_audit", "nmc_trends", "nmc_viz", "nmc_simple_viz",
+    "nagpur_liss4", "train_multicity", *ALL_STAGES,
+]
+\end{lstlisting}
+
+\section{Training Loop \& Optimizer Hygiene (\texttt{src/train\_multicity.py})}
+During 4-city pan-Indian training (\texttt{train\_multicity}), we train \texttt{DualBranchPhysicsUNet} using AdamW ($\text{lr}=2.5\times 10^{-3}$, weight decay $10^{-4}$) with cosine annealing and gradient clipping.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Why AdamW?} Decoupled weight decay regularizes convolutional filters cleanly without interfering with adaptive per-parameter learning rates.
+  \item \textbf{Why Gradient Clipping?} Early in training, high-contrast commercial cores in Delhi NCR or Bengaluru can produce steep flux gradients; clipping prevents sudden weight spikes.
+  \item \textbf{Zero-Shot Guarantee:} Nagpur's tiles are \emph{never} touched during \texttt{train\_multicity}—checkpoint selection uses only the 62 held-out validation tiles across Delhi, Pune, Bengaluru, and Hyderabad.
+\end{itemize}
+
+\section{Dark-Spot Cluster Extraction (\texttt{src/nmc\_audit.py})}
+Once the 2025 $24\,\text{m}$ HD-NTL raster is predicted over Nagpur, \texttt{extract\_darkspot\_clusters()} turns continuous radiance into discrete, actionable engineering polygons:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Built-Up Masking:} Keep only valid pixels with $\text{NDVI} < 0.20$ and $\text{MNDWI} < 0.0$ (excluding parks and lakes).
+  \item \textbf{Bottom-25\% Thresholding:} Flag built-up pixels falling below the 25th percentile of Nagpur's built-up radiance ($16.48$ NTL units in 2025).
+  \item \textbf{Connected-Component Clustering:} Group adjacent dark pixels into contiguous pockets ($\ge 5$ pixels $\approx 0.29\,\text{ha}$ minimum), rank by area and deficit severity, and export Top-20 polygons + GPS centroids to \texttt{outputs/geotiffs/nagpur\_darkspot\_priorities.gpkg} and \texttt{outputs/reports/nagpur\_darkspot\_priorities.csv}.
+\end{enumerate}
+
+\section{Automated Test Suite (\texttt{tests/})}
+All 8 test files ($23$ unit and artifact checks) run in under $8\,\text{s}$ via \texttt{pytest -q}, verifying:
+\begin{itemize}[leftmargin=1.5em]
+  \item Exact block radiance conservation of \texttt{PSFBlockForwardOperator} and \texttt{DualBranchPhysicsUNet}.
+  \item \texttt{BhoonidhiClient} STAC payload formatting and \texttt{MNDWI} water separation.
+  \item \texttt{nmc\_audit} Gini calculation, dark-spot clustering, and \texttt{nmc\_safety\_trends} OLS/SPMDI bounds.
+  \item Artifact verification against \texttt{outputs/reports/nagpur\_metrics.csv} ($<1\%$ flux error, $>90\%$ water suppression).
+\end{itemize}
+
+\section{Complete Output Artifacts Map (\texttt{outputs/})}
+Every stage in \texttt{main.py} writes to a clean, predictable directory layout under \texttt{outputs/}:
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Folder} & \textbf{Key Files} & \textbf{Audience \& Purpose} \\
+\midrule
+\texttt{outputs/geotiffs/} & \texttt{nagpur\_hd\_ntl\_24m\_2018..2025.tif} & QGIS-ready $24\,\text{m}$ HD-NTL stack (\texttt{EPSG:32644}). \\
+\texttt{outputs/geotiffs/} & \texttt{nagpur\_darkspot\_priorities.gpkg} & Top-20 SNO. 53 dark-spot polygons \& GPS centroids. \\
+\texttt{outputs/geotiffs/} & \texttt{nagpur\_blackspots\_audit.gpkg} & 500\,m buffers around 10 Traffic Police blackspots. \\
+\texttt{outputs/figures/} & \texttt{nagpur\_spmdi\_ward\_negligence.png} & 10-zone SPMDI neglect ranking \& dark-spot overview. \\
+\texttt{outputs/figures/} & \texttt{nagpur\_liss4\_5\_8m\_priority\_zooms.png} & $5.0\,\text{m}$ ISRO LISS-4 street-level engineering zooms. \\
+\texttt{outputs/reports/} & \texttt{NMC\_2026\_Executive\_Brief.pdf} & Technical brief for NMC Electrical Dept \& leadership. \\
+\texttt{outputs/reports/} & \texttt{NMC\_Cartosat3\_Data\_Request\_Brief.pdf} & Bhoonidhi Government Entity indent brief. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducing Everything from Scratch}
+To rebuild the entire Nagpur audit and verify all 23 tests after any code edit:
+\begin{lstlisting}[language=bash,caption={Full Verification \& Rebuild Commands}]
+# 1. Verify unit tests and artifact physics targets
+pytest -q
+
+# 2. Rebuild Nagpur 8-year HD-NTL stack, SPMDI, and 5.0m LISS-4 zooms
+python main.py nmc_audit nmc_trends nagpur_liss4
+
+# 3. Export FP32 and Dynamic INT8 ONNX models + CPU latency benchmark
+python main.py onnx
+\end{lstlisting}
+
+\begin{toybox}[Work It Out By Hand: From Dark-Spot CSV Row to Field Crew Dispatch]
+When \texttt{nmc\_audit.py} exports \texttt{nagpur\_darkspot\_priorities.csv}, each row gives a zone engineer everything needed to dispatch a Phase-1 solar streetlight team:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Cluster ID \& Zone:} e.g., \texttt{Zone 6: Gandhibagh} (SPMDI $= 65.6$).
+  \item \textbf{Area:} e.g., $12$ contiguous $24\,\text{m}$ pixels $= 12 \times 576\,\text{m}^2 = \mathbf{6{,}912\,\text{m}^2 \approx 0.69\,\text{ha}}$.
+  \item \textbf{GPS Centroid:} $(\text{lat}, \text{lon}) = (21.15455^\circ\text{N}, 79.09904^\circ\text{E})$—paste directly into Google Maps or QGIS over the $5.0\,\text{m}$ LISS-4 layer to mark exact pole locations!
+\end{itemize}
+\end{toybox}
