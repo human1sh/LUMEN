@@ -1,0 +1,21 @@
+\chapter{Wald's Protocol \& ONNX CPU Edge Deployment}
+
+\begin{plainbox}
+We do not have a $24\,\text{m}$ night-light satellite in orbit to check our $24\,\text{m}$ predictions directly. So how do we prove our super-resolution works? We degrade the real $384\,\text{m}$ VIIRS map by $4\times$ to $1.536\,\text{km}$, super-resolve it back to $384\,\text{m}$, and compare against the real VIIRS truth!
+\end{plainbox}
+
+\section{Wald's Protocol Cross-Scale Validation (\texttt{src/train.py})}
+On 28 held-out patches ($1.536\,\text{km} \to 384\,\text{m}$), LUMEN beats both Bicubic and Optical-Index across every reconstruction metric:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{LUMEN U-Net:} RMSE $= \mathbf{17.57}$, PSNR $= \mathbf{26.86\,\text{dB}}$, SSIM $= \mathbf{0.839}$
+  \item \textbf{Bicubic Upsampling:} RMSE $= 22.12$, PSNR $= 24.31\,\text{dB}$, SSIM $= 0.718$
+  \item \textbf{Optical-Index Baseline:} RMSE $= 44.87$, PSNR $= 19.58\,\text{dB}$, SSIM $= 0.539$
+\end{itemize}
+
+\section{ONNX FP32 \& INT8 CPU Benchmark (\texttt{src/export\_onnx.py})}
+For municipal deployment on standard laptops without GPUs (tested on Intel i5-1035G1, $256 \times 256$ tile):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{PyTorch CPU (FP32):} $48.11\,\text{ms/tile}$, $926.6\,\text{KB}$
+  \item \textbf{ONNX Runtime CPU (FP32):} $\mathbf{30.38\,\text{ms/tile}}$ ($1.58\times$ faster), $883.7\,\text{KB}$, $\mathbf{0.000\%}$ relative flux difference
+  \item \textbf{ONNX Runtime CPU (Dynamic INT8):} $48.98\,\text{ms/tile}$, $\mathbf{290.2\,\text{KB}}$ ($3.2\times$ smaller), $0.028\%$ relative flux difference
+\end{itemize}

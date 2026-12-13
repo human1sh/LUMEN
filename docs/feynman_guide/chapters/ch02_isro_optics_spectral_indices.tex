@@ -1,0 +1,23 @@
+\chapter{ISRO Optics, SWIR Water Masking \& Power-of-2 Grids}
+
+\begin{plainbox}
+At night, a camera only sees glowing blobs. During the day, ISRO's ResourceSat-2A sees \emph{what is actually on the ground}: roads, rooftops, parks, and lakes. The trick is aligning the day and night grids cleanly so not a single pixel drifts.
+\end{plainbox}
+
+\section{Why LISS-3 SWIR Beats Standard RGB+NIR}
+ISRO's \textbf{LISS-3 BOA} ($24\,\text{m}$) gives us four bands: Green (\texttt{BAND2}), Red (\texttt{BAND3}), NIR (\texttt{BAND4}), and Short-Wave Infrared SWIR (\texttt{BAND5}).
+\begin{align}
+\text{NDVI} &= \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}} \qquad (\text{Vegetation} > 0.45,\; \text{Built-up} < 0.20) \\
+\text{MNDWI} &= \frac{\text{Green} - \text{SWIR}}{\text{Green} + \text{SWIR}} \qquad (\text{Water} > 0.0)
+\end{align}
+
+\begin{pitfallbox}[Why NDWI Fails in Dense Cities]
+Standard \texttt{NDWI} uses $(\text{Green} - \text{NIR})/(\text{Green} + \text{NIR})$. In dense urban cores, dark building shadows and wet asphalt reflect very little NIR, tricking \texttt{NDWI} into flagging roads as water! Water absorbs SWIR almost completely, so \texttt{MNDWI} ($\text{Green} - \text{SWIR}$) cleanly isolates Ambazari, Futala, and Gorewada lakes without false-flagging asphalt.
+\end{pitfallbox}
+
+\section{The Exact $16\times$ Power-of-2 Grid (\texttt{24 m} $\to$ \texttt{384 m})}
+In \texttt{configs/default.yaml}, we project everything to Nagpur's local metric grid \texttt{EPSG:32644} (UTM Zone 44N) and set:
+\[
+\Delta x_{\text{HR}} = 24\,\text{m}, \qquad s = 16, \qquad \Delta x_{\text{LR}} = 24 \times 16 = 384\,\text{m}.
+\]
+Because $16 = 2^4$, every $2\times$ downsampling stage in our U-Net (`256 -> 128 -> 64 -> 32 -> 16`) divides cleanly with zero off-by-one padding!

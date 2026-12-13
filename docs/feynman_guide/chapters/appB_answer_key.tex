@@ -1,0 +1,7 @@
+\chapter{60-Second Self-Check Answer Key}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Chapter 1 (Why not bilinear interpolation?):} Bilinear smoothing smears coarse $384\,\text{m}$ radiance uniformly across lakes, parks, dark inner lanes, and main roads—it cannot tell a dark residential lane apart from an arterial highway or a lake inside the same $384\,\text{m}$ cell.
+  \item \textbf{Chapter 3 (Why \texttt{mode="reflect"} instead of zero-padding?):} Zero-padding assumes the world outside the tile edge is pitch black ($0$ radiance), which artificially dims border pixels after PSF blurring and creates dark seams between adjacent tiles. Reflecting the border preserves local radiance continuity.
+  \item \textbf{Chapter 4 (Why did 4-city training boost Nagpur AUC?):} Delhi NCR alone has a distinct northern grid/vegetative signature. Adding Pune, Bengaluru, and Hyderabad exposed the U-Net to Deccan plateau terrain, diverse urban densities, and varied LISS-3 atmospheric conditions—matching Nagpur's Central Indian urban fabric.
+\end{enumerate}

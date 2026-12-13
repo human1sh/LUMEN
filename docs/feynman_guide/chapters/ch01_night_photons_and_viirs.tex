@@ -1,0 +1,32 @@
+\chapter{Nighttime Photons \& The Mixed-Pixel Problem}
+
+\begin{plainbox}
+Imagine looking at Nagpur from 800 km up with blurry glasses. A single pixel in NASA's night-light camera is almost half a kilometer wide—big enough to swallow a busy road, a dark slum lane, and half a lake all at once.
+\end{plainbox}
+
+\section{What NASA Black Marble Actually Measures}
+NASA's \texttt{VNP46A4} (annual) and \texttt{VNP46A3} (monthly) products come from the VIIRS Day/Night Band (DNB), sensitive to wavelengths from $500\text{--}900\,\text{nm}$.
+\begin{eobox}[Three Real-World Physics Facts About VIIRS in Nagpur]
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Overpass time ($\approx$ 1:30 AM):} VIIRS sees the city after midnight—meaning it captures NMC's ESCO automated dimming (40\% after 10 PM, 50\% past midnight) as well as unlit lanes.
+  \item \textbf{Coarse footprint ($\approx 460\,\text{m}$):} One pixel is $\sim 210{,}000\,\text{m}^2$. A bright arterial highway next to a pitch-dark inner lane averages out to a ``medium'' pixel, hiding the dark pocket!
+  \item \textbf{Blue-LED blind spot:} VIIRS DNB cuts off below $500\,\text{nm}$, so cool white/blue LEDs emit slightly less recorded radiance per lumen than legacy orange sodium lamps.
+\end{enumerate}
+\end{eobox}
+
+\begin{toybox}[Why a 460 m Pixel Hides Inner-Lane Darkness]
+Suppose a $384\,\text{m} \times 384\,\text{m}$ block in Gandhibagh has $256$ sub-pixels ($24\,\text{m}$ each):
+\begin{itemize}[leftmargin=1.5em]
+  \item $56$ pixels are a bright main road at $R = 400$ units.
+  \item $200$ pixels are dark inner residential lanes at $R = 10$ units.
+\end{itemize}
+What does the coarse VIIRS sensor report for the whole block?
+\[
+\bar{R}_{\text{VIIRS}} = \frac{56 \times 400 + 200 \times 10}{256} = \frac{22{,}400 + 2{,}000}{256} \approx \mathbf{95.3\text{ units}}.
+\]
+To a naive citywide audit, $95.3$ looks ``adequately lit.'' Only by downscaling to $24\,\text{m}$ do we expose the $200$ dark pixels!
+\end{toybox}
+
+\begin{checkbox}
+Why can't we just use bilinear interpolation on \texttt{VNP46A4} to get $24\,\text{m}$ maps? (Answer in Appendix B.)
+\end{checkbox}

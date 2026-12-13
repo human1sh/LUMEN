@@ -1,0 +1,186 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[top=1.0in,bottom=1.0in,left=1.05in,right=1.05in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{PrimaryNavy}{HTML}{1D3557}
+\definecolor{AccentTeal}{HTML}{0077B6}
+\definecolor{EOCyan}{HTML}{0E7490}
+\definecolor{ToyGreen}{HTML}{1B6B4A}
+\definecolor{WarnAmber}{HTML}{B45309}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{EOBg}{HTML}{ECFEFF}
+\definecolor{ToyBg}{HTML}{EFF9F4}
+\definecolor{PitfallBg}{HTML}{FFF8EC}
+\definecolor{CheckBg}{HTML}{F0F4FF}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryNavy,
+  urlcolor=AccentTeal,
+  pdftitle={LUMEN from Zero: A Feynman-Style Guide to Physics-Guided Nightscape Super-Resolution \& Municipal Audits},
+  pdfauthor={Himanshu Abhay Bhisikar}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{PrimaryNavy}{\nouppercase{\leftmark}}}
+\fancyhead[R]{\small\textcolor{Gray}{LUMEN from Zero (Feynman Edition)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{PrimaryNavy}}
+  {\filleft\Large\textsc{Chapter \thechapter}}
+  {0.6ex}
+  {\titlerule[1.2pt]\vspace{1ex}\Huge}
+  [\vspace{1ex}\titlerule]
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{PrimaryNavy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{AccentTeal}}{\thesubsection}{0.8em}{}
+
+\tcbset{
+  boxrule=0.8pt,
+  arc=4pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{plainbox}[1][In Plain English]{
+  colback=SoftBg,
+  colframe=PrimaryNavy,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{eobox}[1][Earth Observation Physics]{
+  colback=EOBg,
+  colframe=EOCyan,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{toybox}[1][Work It Out By Hand]{
+  colback=ToyBg,
+  colframe=ToyGreen,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{pitfallbox}[1][Watch Out! Real Mistake We Caught]{
+  colback=PitfallBg,
+  colframe=WarnAmber,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{checkbox}[1][Test Yourself in 60 Seconds]{
+  colback=CheckBg,
+  colframe=AccentTeal,
+  coltitle=white,
+  title={#1}
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{SoftBg},
+  frame=single,
+  rulecolor=\color{PrimaryNavy!35},
+  breaklines=true,
+  breakatwhitespace=false,
+  numbers=left,
+  numberstyle=\tiny\color{Gray},
+  numbersep=6pt,
+  xleftmargin=1.4em,
+  framexleftmargin=1.0em,
+  aboveskip=0.75em,
+  belowskip=0.75em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{PrimaryNavy}\bfseries,
+  commentstyle=\color{Gray}\itshape,
+  stringstyle=\color{AccentTeal}
+}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\linespread{1.12}
+
+\begin{document}
+
+% ==================== TITLE PAGE ====================
+\begin{titlepage}
+  \centering
+  \vspace*{0.8cm}
+  {\large\textsc{\textcolor{AccentTeal}{Zero Deep Learning Assumed $\cdot$ Physics \& Intuition First}}}\\[0.65cm]
+  \rule{\textwidth}{1.8pt}\\[0.5cm]
+  {\Huge\bfseries\textcolor{PrimaryNavy}{LUMEN from Zero}}\\[0.35cm]
+  {\Large\bfseries\textcolor{PrimaryNavy}{A Feynman-Style Guide to Physics-Guided Nightscape\\Super-Resolution \& Municipal Streetlight Audits}}\\[0.5cm]
+  \rule{\textwidth}{1.8pt}\\[1.0cm]
+
+  {\large
+  \textit{Every idea built from first principles: nighttime photons, SWIR water masking,\\
+  PSF + block-aggregation flux conservation, leak-free spatial splits,\\
+  4-city zero-shot transfer to Nagpur, ONNX edge inference,\\
+  and the NMC SNO. 53 solar streetlight \& blackspot audit.}}\\[1.0cm]
+
+  \begin{tcolorbox}[colback=SoftBg,colframe=PrimaryNavy,width=0.92\textwidth]
+    \centering
+    \textbf{How Every Chapter Works:}\\
+    \smallskip
+    1. \textbf{The Physical Story} (why we need it) $\longrightarrow$
+    2. \textbf{Work It Out By Hand} (tiny grids!) $\longrightarrow$\\
+    3. \textbf{Exact Equation \& Python Code} $\longrightarrow$
+    4. \textbf{Real Pitfalls \& 60-Second Self-Check}
+  \end{tcolorbox}
+
+  \vfill
+  {\Large\textbf{Himanshu Abhay Bhisikar}}\\[0.25cm]
+  {\normalsize Geospatial AI Consultant $\cdot$ Nagpur Municipal Corporation (NMC) Initiative}\\[0.2cm]
+  {\normalsize Companion Study Book to \href{https://github.com/human1sh/LUMEN}{\texttt{github.com/human1sh/LUMEN}}}\\[0.45cm]
+  {\small\textcolor{Gray}{Feynman Edition $\cdot$ Version 1.0 (ISRO Topic 16 $\cdot$ Nagpur Zero-Shot Audit)}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/ch00_how_to_read_and_glossary}
+\input{chapters/ch01_night_photons_and_viirs}
+\input{chapters/ch02_isro_optics_spectral_indices}
+\input{chapters/ch03_psf_forward_operator_flux}
+\input{chapters/ch04_spatial_splits_and_leakage}
+\input{chapters/ch05_dual_branch_physics_unet}
+\input{chapters/ch06_physics_losses_and_baselines}
+\input{chapters/ch07_wald_evaluation_and_onnx}
+\input{chapters/ch08_nagpur_nmc_civic_audit}
+
+\appendix
+\input{chapters/appA_symbol_translator}
+\input{chapters/appB_answer_key}
+
+\end{document}

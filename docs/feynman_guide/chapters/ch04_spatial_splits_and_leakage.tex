@@ -1,0 +1,28 @@
+\chapter{Leak-Free Spatial Splits \& 4-City Zero-Shot Transfer}
+
+\begin{plainbox}
+If you slice a city into small squares and randomly put 70\% in training and 15\% in testing, adjacent squares share the exact same highway and neighborhood. Your model memorizes the neighborhood instead of learning physics.
+\end{plainbox}
+
+\section{Macro-Block Spatial Splits (\texttt{12.29 km $\times$ 12.29 km})}
+In \texttt{configs/default.yaml}, each HR tile is $256 \times 256$ pixels at $24\,\text{m}$ ($6.144\,\text{km} \times 6.144\,\text{km}$). We group tiles into $2 \times 2$ \textbf{macro-blocks} ($12.29\,\text{km} \times 12.29\,\text{km}$) and assign whole macro-blocks to \texttt{train} (70\%), \texttt{val} (15\%), or \texttt{test} (15\%). This guarantees spatial separation between training and test evaluation.
+
+\section{1-City vs. 4-City Pan-Indian Generalization}
+Nagpur was \textbf{100\% held out} during all training. Expanding training from 1 city (Delhi NCR) to 4 ecologically diverse Indian cities (\textbf{Delhi NCR + Pune + Bengaluru + Hyderabad}, 418 train / 62 val tiles) lifted Nagpur's Built-Up AUC by \textbf{+12.7 points} and cut flux error by \textbf{22\%}:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model (Zero-Shot on Nagpur)} & \textbf{Block Flux Err $\downarrow$} & \textbf{Water Leakage $\downarrow$} & \textbf{Urban Contrast $\uparrow$} & \textbf{Built-Up AUC $\uparrow$} \\
+\midrule
+LUMEN 1-City (Delhi $\to$ Nagpur) & 0.285\% & 97.75\% & 9.06$\times$ & 0.719 \\
+\textbf{LUMEN 4-City (Del+Pun+Blr+Hyd $\to$ Nagpur)} & \textbf{0.223\%} & 95.95\% & 8.01$\times$ & \textbf{0.846} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{checkbox}
+Why did training on Pune, Bengaluru, and Hyderabad alongside Delhi NCR boost Nagpur's Built-Up AUC so dramatically? (Answer in Appendix B.)
+\end{checkbox}

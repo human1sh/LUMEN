@@ -1,0 +1,20 @@
+\chapter{From 24 m Pixels to NMC Policy: The Nagpur Civic Audit}
+
+\begin{plainbox}
+Municipal commissioners do not fund neural networks—they fund \textbf{streetlights in dark lanes and safer junctions}. This chapter shows how \texttt{nmc\_audit.py}, \texttt{nmc\_safety\_trends.py}, and \texttt{nmc\_liss4.py} turn $24\,\text{m}$ HD-NTL maps into actionable NMC Budget SNO. 53 deliverables.
+\end{plainbox}
+
+\section{8-Year OLS Trend \& The SPMDI Neglect Index (2018--2025)}
+Running pixel-wise Ordinary Least Squares ($\hat{y}_t = \alpha + \beta t$, Student-$t$ test at $p < 0.10$) across 8 homogeneous years of \texttt{VNP46A4.002} reveals:
+\begin{itemize}[leftmargin=1.5em]
+  \item Citywide built-up NTL grew \textbf{+24.9\%} (2018 $\to$ 2025), with 55.7\% of built-up pixels brightening.
+  \item Yet \textbf{14.9\%} of built-up pixels darkened—heavily concentrated in \textbf{Gandhibagh (37.2\%)}, \textbf{Mangalwari (35.6\%)}, and \textbf{Hanuman Nagar (35.0\%)}.
+\end{itemize}
+The \textbf{Streetlight Provisioning \& Maintenance Deficit Index (SPMDI, 0--100)} combines four interpretable components per NMC zone:
+\[
+\text{SPMDI} = 0.30\,\text{ChronicDark\%} + 0.25\,\text{Declining\%} + 0.20\,\text{Gini} + 0.25\,\text{MedianDeficit\%}
+\]
+This ranks \textbf{Mangalwari (Z10, 71.8)}, \textbf{Gandhibagh (Z6, 65.6)}, and \textbf{Hanuman Nagar (Z3, 58.2)} as top-priority zones, while \textbf{Dharampeth (Z2, 23.8)} is the best-lit.
+
+\section{Traffic Police Blackspots \& 5.0 m LISS-4 Street Zooms}
+Evaluating $500\,\text{m}$ buffers around 10 official Nagpur Traffic Police blackspots flags **4 darkening blackspots** for Phase-1 solar high-mast upgrades: \textbf{Hingna T-Point} ($-31.4\%$), \textbf{Indora Chowk} ($-24.4\%$), \textbf{Dighori Naka} ($-16.5\%$), and \textbf{Mankapur Square} ($-14.7\%$, $50\%$ under-lit built-up). Overlaying the $24\,\text{m}$ dark-spot polygons onto \textbf{5.0 m ISRO LISS-4} resolves $135.79\,\text{km}^2$ of impervious roads and lanes for exact pole placement.

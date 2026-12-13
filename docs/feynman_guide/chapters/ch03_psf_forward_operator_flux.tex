@@ -1,0 +1,46 @@
+\chapter{The PSF Forward Operator \& Radiance Conservation}
+
+\begin{plainbox}
+If a super-resolution model isn't forced to obey conservation of energy, it will happily paint bright lights everywhere or erase real lights to look sharp. The Forward Operator is the ``physics referee'' that checks whether the $24\,\text{m}$ prediction adds back up to the real $384\,\text{m}$ VIIRS measurement.
+\end{plainbox}
+
+\section{How a Coarse Sensor Forms an Image}
+Before a coarse $384\,\text{m}$ VIIRS pixel records a value, light undergoes two physical steps:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Optical/Atmospheric Blur (PSF):} Light spreads slightly into neighboring $24\,\text{m}$ cells via a 2D Gaussian kernel $G_{\sigma}$ ($\sigma = 1.5$ HR pixels).
+  \item \textbf{Spatial Binning (Block Average):} Each $16 \times 16$ block of $24\,\text{m}$ pixels is averaged into one $384\,\text{m}$ coarse pixel:
+\end{enumerate}
+\[
+\hat{I}_{\text{LR}} = \text{AvgPool}_{16}\!\left( G_{\sigma} * \hat{I}_{\text{HR}} \right)
+\]
+
+\begin{toybox}[Work It Out By Hand: $4 \times 4$ Block Conservation ($s=2$)]
+Suppose one coarse pixel measures $I_{\text{LR}} = 50$. Inside it are $2 \times 2 = 4$ HR pixels:
+\begin{itemize}[leftmargin=1.5em]
+  \item Pixel A (lake) $= 0$, Pixel B (park) $= 10$, Pixel C (road) $= 95$, Pixel D (road) $= 95$.
+\end{itemize}
+Their block average is $\frac{0 + 10 + 95 + 95}{4} = \frac{200}{4} = \mathbf{50}$ (0\% flux error!).
+If a naive model predicted $(0, 0, 200, 200)$, its average would be $100$ ($100\%$ flux error—hallucinated light!).
+\end{toybox}
+
+\section{Exact Code in \texttt{src/physics.py}}
+\begin{lstlisting}[caption={PSF + Block Aggregation Forward Operator (src/physics.py)}]
+class PSFBlockForwardOperator(nn.Module):
+    def __init__(self, scale: int = 16, psf_sigma: float = 1.5) -> None:
+        super().__init__()
+        self.scale = scale
+        kernel = make_gaussian_kernel2d(psf_sigma)
+        self.pad = kernel.shape[-1] // 2
+        self.register_buffer("psf_kernel", kernel)
+
+    def forward(self, x_hr: torch.Tensor) -> torch.Tensor:
+        x_blur = F.conv2d(
+            F.pad(x_hr, (self.pad, self.pad, self.pad, self.pad), mode="reflect"),
+            self.psf_kernel,
+        )
+        return F.avg_pool2d(x_blur, kernel_size=self.scale, stride=self.scale)
+\end{lstlisting}
+
+\begin{checkbox}
+Why do we use \texttt{mode="reflect"} instead of zero-padding before the PSF convolution? (Answer in Appendix B.)
+\end{checkbox}

@@ -1,0 +1,33 @@
+\chapter{Physics Losses \& Why Baselines Cheat}
+
+\begin{plainbox}
+When you evaluate a model, always ask: ``Can a dumb formula cheat this metric?'' In Earth Observation, a simple optical index formula can score \texttt{0.969} Built-Up AUC while still leaking massive false light onto lakes!
+\end{plainbox}
+
+\section{The 5-Term \texttt{PhysicsGuidedNTLLoss} (\texttt{src/physics.py})}
+\begin{equation}
+\mathcal{L} = w_{\text{flux}}\mathcal{L}_{\text{flux}} + w_{\text{water}}\mathcal{L}_{\text{water}} + w_{\text{veg}}\mathcal{L}_{\text{veg}} + w_{\text{tv}}\mathcal{L}_{\text{TV-edge}} + w_{\text{prior}}\mathcal{L}_{\text{prior}}
+\end{equation}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Radiance Conservation ($\mathcal{L}_{\text{flux}}$, $w=12.0$):} Matches both PSF-blurred and exact block-averaged predictions to $I_{\text{LR}}$ in linear and $\log(1+I)$ space.
+  \item \textbf{Convex Water Suppression ($\mathcal{L}_{\text{water}}$, $w=6.0$):} Penalizes normalized linear radiance wherever $\text{MNDWI} > 0$.
+  \item \textbf{Convex Vegetation Suppression ($\mathcal{L}_{\text{veg}}$, $w=3.0$):} Penalizes radiance wherever $\text{NDVI} > 0.45$.
+  \item \textbf{Optical Edge-Aware TV ($\mathcal{L}_{\text{TV-edge}}$, $w=0.40$):} Smooths predictions inside uniform blocks, but turns off smoothing ($\exp(-12 |\nabla I_{\text{opt}}|)$) at sharp road/building edges.
+  \item \textbf{Structural Prior Alignment ($\mathcal{L}_{\text{prior}}$, $w=2.5$):} Anchors $\log(1+\hat{I}_{\text{HR}})$ gently to the index-weighted prior so urban cores stay structured.
+\end{enumerate}
+
+\section{Why Optical-Index Gets 0.969 AUC (and Why LUMEN Is Better)}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Method (Zero-Shot on Nagpur)} & \textbf{Water Mean NTL $\downarrow$} & \textbf{Water Suppression $\uparrow$} & \textbf{Built-Up AUC $\uparrow$} \\
+\midrule
+Bicubic Upsampling & 198.69 & 0.0\% & 0.799 \\
+Optical-Index Disaggregation & 52.18 & 73.7\% & 0.969 \\
+\textbf{LUMEN 4-City U-Net} & \textbf{8.06} & \textbf{96.0\%} & 0.846 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Because Optical-Index mechanically multiplies VIIRS by $(1 - \text{NDVI})$, it correlates with $\text{NDVI}$ by construction (giving 0.969 AUC) while still leaving **52.18 NTL** on water. LUMEN cuts water skyglow **6.5$\times$ further** (`8.06` NTL) while preserving internal brightness gradients needed to spot dark urban pockets.

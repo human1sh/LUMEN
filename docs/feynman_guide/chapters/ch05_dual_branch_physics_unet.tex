@@ -1,0 +1,36 @@
+\chapter{The Dual-Branch Physics-Guided U-Net}
+
+\begin{plainbox}
+Our neural network has only \texttt{222,158} parameters—tiny enough to run in 30 milliseconds on a standard laptop CPU. Why? Because it does not have to ``invent'' radiance from scratch; it only learns \emph{how to redistribute} the existing VIIRS radiance onto optical roads and buildings.
+\end{plainbox}
+
+\section{Two Encoders, One Physics-Projected Output}
+\texttt{DualBranchPhysicsUNet} (\texttt{src/model.py}) takes two inputs:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Branch A (Optical Encoder):} $5$ HR channels at $24\,\text{m}$: $[\text{Green}, \text{Red}, \text{NIR}, \text{NDVI}, \text{MNDWI}]$.
+  \item \textbf{Branch B (NTL Radiance Encoder):} $1$ channel $\log(1 + I_{\text{LR}})$ bilinearly upsampled to $24\,\text{m}$.
+\end{itemize}
+Instead of raw transposed convolutions (which cause checkerboard grids), the decoder uses \texttt{BilinearUp} (bilinear resize + $1\times 1$ conv) and outputs two bounded physical fields:
+\begin{align}
+w(x,y) &= 0.002 + 0.998 \cdot \sigma(\text{logit}_0) \in [0.002, 1.0] \\
+\gamma(x,y) &= 1.0 + 0.06 \cdot \tanh(\text{logit}_1) \in [0.94, 1.06]
+\end{align}
+
+\begin{pitfallbox}[Preventing Dirac Spike Collapse \& INT8 Instability]
+If $w(x,y)$ were allowed to hit $0.0$ everywhere except one pixel per block, the network could dump 100\% of a $384\,\text{m}$ block's light into a single $24\,\text{m}$ pixel (a Dirac spike), satisfying flux conservation while destroying spatial realism. Clamping $w \ge 0.002$ and multiplying by the smooth bilinear anchor $I_{\text{bilin}}$ before local flux normalization eliminates block seams and keeps INT8 quantization stable!
+\end{pitfallbox}
+
+\section{Exact Forward Projection (\texttt{src/model.py})}
+\begin{lstlisting}[caption={Smooth Bilinear-Anchored Flux Projection (src/model.py)}]
+alloc_w = 0.002 + 0.998 * torch.sigmoid(head_out[:, 0:1])
+gamma = 1.0 + 0.06 * torch.tanh(head_out[:, 1:2])
+
+ntl_bilin = torch.clamp(
+    F.interpolate(ntl_pos, scale_factor=self.scale, mode="bilinear", align_corners=False),
+    min=0.0,
+)
+raw_hr = ntl_bilin * alloc_w
+raw_blk = F.avg_pool2d(raw_hr, kernel_size=self.scale, stride=self.scale)
+scale_corr = ntl_pos / (raw_blk + 1e-3)
+pred_hr = raw_hr * F.interpolate(scale_corr, scale_factor=self.scale, mode="nearest") * gamma
+\end{lstlisting}

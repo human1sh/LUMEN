@@ -1,0 +1,32 @@
+\chapter{How to Read This Book \& Plain-English Glossary}
+
+\begin{plainbox}
+If you can multiply two small numbers and read a map, you can understand every equation and every line of code in \texttt{LUMEN}. This book translates PyTorch, Rasterio, and satellite physics back into plain English—so you own the science behind every design choice.
+\end{plainbox}
+
+\section{The Core Philosophy: Code in English, Enforce the Physics}
+Modern AI tools can write syntax in seconds, but they cannot decide \emph{what physical law must never be broken}. In \texttt{LUMEN}, every architectural choice comes from a simple physical rule:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Light cannot be invented out of thin air:} If a $384\,\text{m} \times 384\,\text{m}$ NASA VIIRS pixel measures $100$ units of radiance, the average of the $16 \times 16 = 256$ smaller $24\,\text{m}$ pixels inside it must still equal $100$.
+  \item \textbf{Water and dense forests do not have streetlights:} Even when coarse satellite blur spills skyglow onto Ambazari Lake or Seminary Hills, the high-resolution map must suppress it.
+  \item \textbf{You cannot test a city you trained on:} To prove generalization, we train on Delhi NCR, Pune, Bengaluru, and Hyderabad, and hold Nagpur \textbf{100\% unseen}.
+\end{enumerate}
+
+\section{Plain-English Glossary}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Term} & \textbf{In LUMEN} & \textbf{Plain-English Meaning} \\
+\midrule
+\textbf{NTL} & NASA \texttt{VNP46A4/A3} & Nighttime Lights radiance ($\text{nW}\cdot\text{cm}^{-2}\cdot\text{sr}^{-1}$) measured around 1:30 AM local time. \\
+\textbf{LISS-3 BOA} & ISRO ResourceSat-2A & $24\,\text{m}$ optical imagery (Green, Red, NIR, SWIR) corrected to Bottom-Of-Atmosphere reflectance. \\
+\textbf{LISS-4 MX70} & ISRO ResourceSat-2A & $5.0\,\text{m}$ optical imagery (Green, Red, NIR) used for street-level engineering zooms. \\
+\textbf{MNDWI} & $(\text{G}-\text{SWIR})/(\text{G}+\text{SWIR})$ & Modified Normalized Difference Water Index; separates lakes/rivers from dark asphalt. \\
+\textbf{NDVI} & $(\text{NIR}-\text{R})/(\text{NIR}+\text{R})$ & Normalized Difference Vegetation Index; separates parks/trees from buildings. \\
+\textbf{PSF} & $\sigma = 1.5\,\text{px}$ & Point Spread Function: optical/atmospheric blur before the coarse sensor bins pixels. \\
+\textbf{SPMDI} & $0\text{--}100$ score & Streetlight Provisioning \& Maintenance Deficit Index across NMC's 10 zones. \\
+\bottomrule
+\end{tabularx}
+\end{table}
