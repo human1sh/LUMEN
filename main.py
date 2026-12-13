@@ -39,13 +39,14 @@ from src.nmc_extra_viz import run_nmc_extra_viz
 from src.nmc_liss4 import run_nagpur_liss4_repurpose
 from src.nmc_safety_trends import run_nmc_safety_trends
 from src.nmc_simple_viz import run_nmc_simple_viz
+from src.topic16_roads import run_topic16_roads
 from src.preprocessing import run_preprocessing
 from src.train import train_main_30m_model, train_wald_480m_model
 from src.train_multicity import train_multicity_model
 from src.viz import generate_comparison_figures
 
 ALL_STAGES = ["preprocess", "baselines", "train", "train_wald", "eval", "onnx", "infer", "viz"]
-CHOICES = ["all", "eda", "city", "blackmarble", "nmc_audit", "nmc_trends", "nmc_viz", "nmc_simple_viz", "nagpur_liss4", "train_multicity", *ALL_STAGES]
+CHOICES = ["all", "eda", "city", "blackmarble", "nmc_audit", "nmc_trends", "nmc_viz", "nmc_simple_viz", "nagpur_liss4", "topic16_roads", "train_multicity", *ALL_STAGES]
 
 
 def run_stage(stage: str, cfg: dict, args: argparse.Namespace) -> None:
@@ -89,6 +90,14 @@ def run_stage(stage: str, cfg: dict, args: argparse.Namespace) -> None:
         run_nmc_simple_viz(cfg, slug=args.name or "nagpur")
     elif stage == "nagpur_liss4":
         run_nagpur_liss4_repurpose(cfg, slug=args.name or "nagpur")
+    elif stage == "topic16_roads":
+        run_topic16_roads(
+            cfg,
+            slug=args.name or "nagpur",
+            sar_tif=args.sar_tif,
+            roads_vector=args.roads_vector,
+            poles_csv=args.poles_csv,
+        )
     elif stage == "train_multicity":
         train_multicity_model(cfg)
     elif stage == "preprocess":
@@ -162,6 +171,9 @@ def main() -> None:
     local_grp.add_argument("--b5", type=str, default=None, help="Local NIR band GeoTIFF (LISS-3 Band4 / Landsat B5).")
     local_grp.add_argument("--swir", type=str, default=None, help="Optional local SWIR band GeoTIFF (LISS-3 Band5) for MNDWI.")
     local_grp.add_argument("--max-cloud", type=float, default=15.0, help="Max cloud cover %% for remote search (default: 15).")
+    local_grp.add_argument("--sar-tif", type=str, default=None, help="Optional EOS-04 SAR GeoTIFF for Topic 16 roadway fusion.")
+    local_grp.add_argument("--roads-vector", type=str, default=None, help="Optional local road centerline vector (.gpkg/.geojson).")
+    local_grp.add_argument("--poles-csv", type=str, default=None, help="Optional NMC streetlight pole GIS/lux CSV for Topic 16 Sec 7e verification.")
 
     args = parser.parse_args()
     cfg = load_config(args.config)
