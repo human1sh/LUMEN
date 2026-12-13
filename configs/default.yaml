@@ -1,0 +1,90 @@
+project:
+  name: "LUMEN"
+  seed: 42
+
+paths:
+  # Shared / absolute data & model directories (reused across all cities)
+  data_root: "data"
+  viirs_raw: "data/2022_MosaickData.tif"
+  checkpoints_dir: "checkpoints"
+
+  # Absolute ISRO LISS-3 BOA training dataset
+  train_raw_dir: "data/isro_train/raw"
+  processed_dir: "data/isro_train/processed"
+  tiles_dir: "data/isro_train/processed/tiles"
+  optical_green_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND2.tif"
+  optical_red_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND3.tif"
+  optical_nir_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND4.tif"
+  optical_swir_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND5.tif"
+
+  viirs_coarse: "data/isro_train/processed/viirs_384m_utm.tif"
+  optical_coarse: "data/isro_train/processed/optical_384m_utm.tif"
+  tile_index: "data/isro_train/processed/tile_index.csv"
+  split_map: "data/isro_train/processed/split_map_384m.tif"
+
+  # Outputs (all outputs organized strictly under outputs/{city}/)
+  outputs_dir: "outputs"
+  geotiffs_dir: "outputs/nagpur/geotiffs"
+  figures_dir: "outputs/nagpur/figures"
+  reports_dir: "outputs/nagpur/reports"
+
+grid:
+  scale_factor: 16          # 24m ISRO LISS-3 -> 384m exact power-of-2 VIIRS alignment
+  tile_size_hr: 256         # 256x256 @ 24m = 6.144 km x 6.144 km
+  tile_size_lr: 16          # 16x16 @ 384m
+  min_valid_fraction: 0.95  # Exclude rotated swath border tiles
+  macro_block_tiles: 2      # 2x2 tiles (12.29 km x 12.29 km) for leak-free splits
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+physics:
+  sensor: "liss3"           # Native ISRO Resourcesat-2A LISS-3 BOA (24m, G/R/NIR/SWIR)
+  l9_scale: 0.0000275
+  l9_offset: -0.2
+  psf_sigma_px: 1.5         # Atmospheric/optics PSF blur in HR pixels
+  ndwi_water_thresh: 0.0    # SWIR MNDWI water threshold
+  ndvi_veg_thresh: 0.45     # Dense vegetation / park threshold
+  ndvi_veg_strict: 0.55     # Strict dense vegetation threshold for evaluation
+
+model:
+  in_optical_ch: 5          # [Green, Red, NIR, NDVI, MNDWI]
+  in_ntl_ch: 1              # log1p(VIIRS NTL) upsampled
+  base_channels: 12         # Compact CPU-friendly U-Net (222,158 params)
+  use_flux_projection: false
+
+training:
+  batch_size: 8
+  epochs: 6
+  lr: 2.5e-3
+  weight_decay: 1.0e-4
+  num_workers: 0
+  log_ntl_scale: 1.0
+  loss_weights:
+    flux: 12.0              # Per-coarse-pixel radiance conservation (< 1% target)
+    water: 6.0              # Convex linear water suppression (MNDWI > 0)
+    veg: 3.0                # Convex linear dense-vegetation suppression (NDVI > 0.45)
+    tv_edge: 0.40           # Optical edge-aware smoothness
+    prior_align: 2.5        # Structural prior anchoring built-up/road concentration
+
+wald:
+  degrade_factor: 4         # 384m -> 1.536 km -> super-resolve back to 384m
+  tile_size_hr: 32          # 32x32 @ 384m (= 12.29 km, matches 1 macro-block)
+  tile_size_lr: 8           # 8x8 @ 1.536 km
+  stride_hr: 16
+  epochs: 25
+  batch_size: 8
+  lr: 1.5e-3
+
+onnx:
+  opset: 17
+  benchmark_runs: 30
+  warmup_runs: 5
+
+bhoonidhi:
+  base_url: "https://bhoonidhi-api.nrsc.gov.in"
+  default_source: "bhoonidhi"
+  default_sensor: "liss3"
+  default_collection: "ResourceSat-2A_LISS3_BOA"
+  max_cloud: 15.0

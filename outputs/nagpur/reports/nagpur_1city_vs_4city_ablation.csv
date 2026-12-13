@@ -1,0 +1,3 @@
+model,flux_rel_l1_blk_pct,flux_total_bias_pct,water_mean_ntl,water_leakage_reduction_pct,veg_strict_mean_ntl,veg_strict_reduction_pct,builtup_mean_ntl,urban_contrast_ratio,builtup_auc
+LUMEN 1-City (Delhi -> Zero-Shot Nagpur),0.285,0.023,4.481,97.75,25.833,71.36,348.72,9.06,0.719
+LUMEN 4-City (Delhi+Pune+Blr+Hyd -> Zero-Shot Nagpur),0.223,-0.144,8.059,95.95,32.69,63.76,364.7,8.01,0.846

@@ -1,0 +1,41 @@
+[
+  {
+    "method": "Bicubic Upsampling",
+    "flux_rel_l1_blk_pct": 0.823,
+    "flux_total_bias_pct": 0.004,
+    "mean_ntl_water": 198.688,
+    "mean_ntl_veg": 94.762,
+    "mean_ntl_veg_strict": 90.208,
+    "mean_ntl_builtup": 216.943,
+    "urban_contrast_ratio": 2.08,
+    "infra_vs_greenblue_auc": 0.799,
+    "water_leakage_reduction_pct": 0.0,
+    "veg_strict_reduction_pct": 0.0
+  },
+  {
+    "method": "Optical-Index Disaggregation",
+    "flux_rel_l1_blk_pct": 0.001,
+    "flux_total_bias_pct": -0.001,
+    "mean_ntl_water": 52.182,
+    "mean_ntl_veg": 52.115,
+    "mean_ntl_veg_strict": 31.263,
+    "mean_ntl_builtup": 411.614,
+    "urban_contrast_ratio": 7.9,
+    "infra_vs_greenblue_auc": 0.969,
+    "water_leakage_reduction_pct": 73.74,
+    "veg_strict_reduction_pct": 65.34
+  },
+  {
+    "method": "LUMEN Physics-Guided U-Net",
+    "flux_rel_l1_blk_pct": 0.286,
+    "flux_total_bias_pct": 0.021,
+    "mean_ntl_water": 4.47,
+    "mean_ntl_veg": 41.992,
+    "mean_ntl_veg_strict": 25.898,
+    "mean_ntl_builtup": 348.75,
+    "urban_contrast_ratio": 9.05,
+    "infra_vs_greenblue_auc": 0.719,
+    "water_leakage_reduction_pct": 97.75,
+    "veg_strict_reduction_pct": 71.29
+  }
+]

@@ -1,0 +1,4 @@
+method,flux_rel_l1_blk_pct,flux_total_bias_pct,mean_ntl_water,mean_ntl_veg,mean_ntl_veg_strict,mean_ntl_builtup,urban_contrast_ratio,infra_vs_greenblue_auc,water_leakage_reduction_pct,veg_strict_reduction_pct
+Bicubic Upsampling,0.823,0.004,198.688,94.762,90.208,216.943,2.08,0.799,0.0,0.0
+Optical-Index Disaggregation,0.001,-0.001,52.182,52.115,31.263,411.614,7.9,0.969,73.74,65.34
+LUMEN Physics-Guided U-Net,0.286,0.021,4.47,41.992,25.898,348.75,9.05,0.719,97.75,71.29

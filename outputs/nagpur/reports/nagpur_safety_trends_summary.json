@@ -1,0 +1,69 @@
+{
+  "years_analyzed": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "builtup_dark_threshold_p25": 16.48,
+  "citywide_builtup_trend_summary": {
+    "pct_stat_increasing": 44.6,
+    "pct_mod_increasing": 11.1,
+    "pct_stable": 29.3,
+    "pct_mod_decreasing": 13.5,
+    "pct_stat_decreasing": 1.4
+  },
+  "spmdi_top3_neglect": [
+    {
+      "zone_name": "Mangalwari",
+      "spmdi_negligence_index": 71.8,
+      "deficit_tier": "Critical Deficit"
+    },
+    {
+      "zone_name": "Gandhibagh",
+      "spmdi_negligence_index": 65.6,
+      "deficit_tier": "Critical Deficit"
+    },
+    {
+      "zone_name": "Hanuman Nagar",
+      "spmdi_negligence_index": 58.2,
+      "deficit_tier": "High Deficit"
+    }
+  ],
+  "blackspot_safety_stats": {
+    "n_blackspots": 10,
+    "n_controls": 9,
+    "buffer_m": 500.0,
+    "years": [
+      2018,
+      2025
+    ],
+    "blackspot_mean_of_medians_ntl": 367.78,
+    "control_mean_of_medians_ntl": 466.62,
+    "blackspot_mean_dark_pct": 20.7,
+    "control_mean_dark_pct": 24.1,
+    "blackspot_mean_slope_yr": 17.92,
+    "control_mean_slope_yr": 37.59,
+    "mwu_median_ntl_p": 0.2057,
+    "mwu_dark_pct_p": 0.6534,
+    "mwu_slope_p": 0.1309,
+    "spearman_blackspot_vs_dark_rho": -0.115,
+    "spearman_blackspot_vs_dark_p": 0.6378,
+    "spearman_blackspot_vs_median_ntl_rho": 0.308,
+    "spearman_blackspot_vs_median_ntl_p": 0.1997
+  },
+  "outputs": {
+    "slope_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_ntl_trend_slope_24m.tif",
+    "trend_class_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_ntl_trend_class_24m.tif",
+    "spmdi_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_spmdi_negligence_index.csv",
+    "blackspot_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_blackspot_lighting_audit.csv",
+    "blackspot_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_blackspots_audit.gpkg",
+    "trend_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_streetlight_trend_map.png",
+    "spmdi_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_spmdi_ward_negligence.png",
+    "correlation_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_accident_lighting_correlation.png"
+  }
+}

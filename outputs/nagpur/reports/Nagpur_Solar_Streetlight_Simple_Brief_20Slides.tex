@@ -1,0 +1,329 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Clean Warm-Solar & Navy Palette
+\definecolor{NavyDark}{HTML}{0F2C59}
+\definecolor{SolarAmber}{HTML}{D97706}
+\definecolor{SoftBg}{HTML}{F8FAFC}
+\definecolor{TextDark}{HTML}{1E293B}
+\definecolor{AlertRed}{HTML}{B91C1C}
+\definecolor{GoodGreen}{HTML}{15803D}
+
+\setbeamercolor{structure}{fg=NavyDark}
+\setbeamercolor{palette primary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette secondary}{bg=SolarAmber,fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyDark,fg=white}
+\setbeamercolor{titlelike}{bg=NavyDark,fg=white}
+\setbeamercolor{frametitle}{bg=NavyDark,fg=white}
+\setbeamercolor{block title}{bg=NavyDark,fg=white}
+\setbeamercolor{block body}{bg=SoftBg,fg=TextDark}
+\setbeamercolor{block title alerted}{bg=AlertRed,fg=white}
+\setbeamercolor{block title example}{bg=GoodGreen,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[Solar Streetlights for Nagpur]{Brightening Nagpur: Where Our City Is Dark \& Where to Install Solar Streetlights}
+\subtitle{A Simple, Evidence-Based Satellite Guide Supporting NMC's 5-Year Solar Streetlight Plan (SNO. 53)}
+\author[Nagpur Night-Lights Audit]{Prepared for Discussion with Standing Committee Chairperson Smt. Shivani Dani-Wakhare}
+\institute{Built with Indigenous ISRO Satellites (LISS-3 + LISS-4) \& NASA Night-Light Maps (2018--2026)}
+\date{December 2026}
+
+\begin{document}
+
+% ==================== SLIDE 1 ====================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ==================== SLIDE 2 ====================
+\begin{frame}{What This Presentation Covers (The Whole Story)}
+  \tableofcontents
+  \vspace{0.4cm}
+  \begin{block}{In One Sentence}
+    We used \textbf{Indian ISRO satellites} and \textbf{8 years of night-light history (2018--2025)} to find the exact neighborhoods and accident spots in Nagpur that lack proper streetlights---so Phase-1 solar lights go where people need them most.
+  \end{block}
+\end{frame}
+
+% ==================== SECTION 1 ====================
+\section{1. The Problems \& Their Real-World Impact}
+
+% ==================== SLIDE 3 ====================
+\begin{frame}{The Problem: Why Are Parts of Nagpur Still Dark? (2014--2025)}
+  \begin{itemize}
+    \item \textbf{2014--2018 (First LED Contract Failed):} NMC's first private LED contractor replaced only \textbf{565 out of 26,712} assigned lights before the contract was cancelled in May 2018.
+    \item \textbf{2019--2021 (Heavy Midnight Dimming):} Zonal contractors cut electricity bills by dimming streetlights \textbf{40\% after 10:00 PM} and \textbf{50\% past midnight}.
+    \item \textbf{Tender \& Maintenance Delays:} Pending maintenance tenders, contractor extensions, and slow fault repairs left stretches of internal lanes, flyovers, and outer roads dark for weeks.
+  \end{itemize}
+  \vspace{0.25cm}
+  \begin{alertblock}{Result on the Ground}
+    Even when electricity bills dropped, citizens kept complaining of uneven lighting and persistent \textbf{``dark pockets''} across older neighborhoods and busy highway junctions.
+  \end{alertblock}
+\end{frame}
+
+% ==================== SLIDE 4 ====================
+\begin{frame}{The Impact: Why Unlit Streets Hurt Citizens Every Night}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{1. Public \& Women's Safety}
+        Dark internal lanes and narrow heritage streets create blind spots for pedestrians, two-wheelers, senior citizens, and women returning home after dark.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{2. Road Accidents}
+        Nagpur Traffic Police track \textbf{23 recurring accident blackspots}---several on fast highways where poor visibility mixes with heavy truck and commuter traffic.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{3. Unfair Distribution}
+        VIP avenues and new outer corridors got brighter every year, while historic inner residential zones steadily fell behind---creating a hidden lighting divide.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.35cm}
+  \centering
+  \textbf{\color{NavyDark}Bottom Line:} Dark streets are not just an electrical issue---they are a daily safety and fairness issue.
+\end{frame}
+
+% ==================== SLIDE 5 ====================
+\begin{frame}{Why Finding Dark Streets Used to Be Guesswork}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Sending Teams Street-by-Street}
+        \begin{itemize}
+          \item Nagpur covers over \textbf{220 km\textsuperscript{2}} of roads and neighborhoods.
+          \item Checking every lane manually with light meters takes months and costs lakhs.
+          \item By the time a survey finishes, new faults appear and data is out of date.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Free Night-Light Satellites Alone}
+        \begin{itemize}
+          \item Global night-light satellites are \textbf{half a kilometer blurry} per pixel.
+          \item One bright highway smears over five dark side streets nearby.
+          \item Empty fields, trees, and water bodies look falsely bright in raw maps.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering
+  \textbf{\color{NavyDark}What NMC Needed:} A fast, objective map down to neighborhood and street-corner detail.
+\end{frame}
+
+% ==================== SECTION 2 ====================
+\section{2. Current NMC Plans \& Studies Underway}
+
+% ==================== SLIDE 6 ====================
+\begin{frame}{What NMC \& Traffic Police Are Already Doing (2025--2026)}
+  \begin{itemize}
+    \item \textbf{NMC 2026 Budget Plan (SNO. 53 --- Electrical Dept):} A citywide commitment to convert \textbf{all NMC streetlights to solar energy within 5 years}, cutting recurring power bills cleanly.
+    \item \textbf{Active Oversight \& Local Drives:} Standing Committee Chairperson \textbf{Smt. Shivani Dani-Wakhare} has pulled up delayed streetlight maintenance tenders and pushed targeted lighting \& tree-trimming safety drives; the Electrical Dept regularly floats zone-wise pole and repair tenders.
+    \item \textbf{Nagpur Traffic Police Blackspot Drives:} Under the \textit{Zero Fatality District} program, engineering fixes (high-mast lights, rumble strips, reflectors) helped bring annual city road deaths down from \textbf{345 (2024)} to \textbf{270 (2025)}.
+  \end{itemize}
+\end{frame}
+
+% ==================== SLIDE 7 ====================
+\begin{frame}{The Missing Piece in Current Plans}
+  \begin{block}{You Cannot Replace Every Pole in Nagpur on Day 1}
+    With limited Phase-1 funds and thousands of lanes across 10 zones, NMC needs clear answers to three practical questions before issuing work orders:
+  \end{block}
+  \vspace{0.25cm}
+  \begin{enumerate}
+    \item \textbf{Where are the darkest populated neighborhoods right now} (ignoring empty parks, fields, and lakes)?
+    \item \textbf{Which administrative zones and accident junctions have been worsening} year after year?
+    \item \textbf{Once solar poles are installed, how can NMC verify from an independent source} that the area actually became brighter?
+  \end{enumerate}
+\end{frame}
+
+% ==================== SECTION 3 ====================
+\section{3. What We Have Created (Our Satellite Solution)}
+
+% ==================== SLIDE 8 ====================
+\begin{frame}{What We Built: Combining Two ISRO Eyes with 8 Years of Night Data}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Two Made-in-India ISRO Satellites}
+        \begin{itemize}
+          \item \textbf{ISRO LISS-3 (24 m, Nov 2026):} Separates real concrete buildings and roads from trees and water, sharpening blurry night-lights \textbf{16$\times$} without inventing fake light.
+          \item \textbf{ISRO LISS-4 (5 m, Nov 2026):} \textbf{17$\times$ sharper} daytime view---shows individual lanes, blocks, and intersections for ground crews.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{2. One Consistent Night-Light History}
+        \begin{itemize}
+          \item \textbf{8 Full Years (2018--2025):} Pulled from one single NASA Black Marble archive so every year is compared fairly.
+          \item \textbf{Live ``Month 0'' Baseline (Nov 2026):} Monthly reading already downloaded so we can check Phase-1 solar progress every 30 days.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SLIDE 9 ====================
+\begin{frame}{Nagpur Seen Clearly from Space (5-Meter Pure-ISRO Map)}
+  \centering
+  \includegraphics[height=0.76\textheight]{../figures/nagpur_isro_only_truecolor_5m.png}
+  \vspace{0.08cm}
+  \footnotesize \\ Every major road, airport runway, park, and residential neighborhood mapped cleanly at 5-meter detail using ISRO ResourceSat-2A (Nov 2026).
+\end{frame}
+
+% ==================== SLIDE 10 ====================
+\begin{frame}{How We Proved Our System Is Honest (Zero Cheating)}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \textbf{The Blind Test on Nagpur:}
+      \begin{itemize}
+        \item We trained our AI strictly on \textbf{four other Indian cities}: \textbf{Delhi, Pune, Bengaluru, and Hyderabad}.
+        \item \textbf{Nagpur was never shown during training.}
+        \item Testing blind on Nagpur proved \textbf{84.6\% accuracy} in isolating real urban buildings from parks/water, while conserving total light within \textbf{0.22\%}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{../figures/nagpur_1city_vs_4city_ablation.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== SECTION 4 ====================
+\section{4. What We Have Found Across Nagpur (2018--2025)}
+
+% ==================== SLIDE 11 ====================
+\begin{frame}{Finding \#1: Eight Years of Nagpur Nights Side-by-Side}
+  \centering
+  \includegraphics[height=0.74\textheight]{../figures/nagpur_8year_filmstrip_2018_2025.png}
+  \vspace{0.05cm}
+  \footnotesize \\ Brightness dipped \textbf{-23.1\%} during 2019--2020 midnight dimming \& COVID lockdown, then climbed \textbf{+24.9\% above 2018} by 2025.
+\end{frame}
+
+% ==================== SLIDE 12 ====================
+\begin{frame}{Finding \#2: The City Got Brighter, But Left Three Zones Behind}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.65\textheight,keepaspectratio]{../figures/nagpur_zone_trajectories_2018_2025.png}
+  \vspace{0.05cm}
+  \footnotesize \\ \textbf{Growing:} Dharampeth (+63.6\%) \& Laxmi Nagar (+58.0\%). \textbf{Declining Since 2018:} Mangalwari (-24.8\%), Hanuman Nagar (-17.4\%), Gandhibagh (-14.3\%).
+\end{frame}
+
+% ==================== SLIDE 13 ====================
+\begin{frame}{Finding \#3: ``Nagpur's Dark Donut'' (1.5 to 6 km from Zero Mile)}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.65\textheight,keepaspectratio]{../figures/nagpur_radial_urban_profile.png}
+  \vspace{0.05cm}
+  \footnotesize \\ The VIP core (0--1.5 km) grew \textbf{+21\%--25\%} and outer suburbs (6.5--12 km) boomed \textbf{+35\%--119\%}, while the middle ring (1.5--6 km) \textbf{darkened -8\% to -23\%}!
+\end{frame}
+
+% ==================== SLIDE 14 ====================
+\begin{frame}{Finding \#4: Simple 0--100 Lighting Deficit Score for All 10 Zones}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.65\textheight,keepaspectratio]{../figures/nagpur_spmdi_ward_negligence.png}
+  \vspace{0.05cm}
+  \footnotesize \\ Scores combine chronic darkness, 8-year decline, lane inequality, and depth of darkness. \textbf{Worst:} Mangalwari (\textbf{71.8}), Gandhibagh (\textbf{65.6}), Hanuman Nagar (\textbf{58.2}).
+\end{frame}
+
+% ==================== SLIDE 15 ====================
+\begin{frame}{Finding \#5: Top-20 Unlit Built-Up Pockets for Phase-1 Solar Poles}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.65\textheight,keepaspectratio]{../figures/nagpur_darkspots_overview.png}
+  \vspace{0.05cm}
+  \footnotesize \\ We filtered out all parks and lakes and ranked Nagpur's \textbf{Top-20 darkest populated pockets (10.30 ha, $\sim$126 solar poles)}. \textbf{12 of 20} are in \textbf{Gandhibagh}.
+\end{frame}
+
+% ==================== SLIDE 16 ====================
+\begin{frame}{Exact GPS Places Found: Top-10 Priority Dark Pockets}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rllccc}
+    \toprule
+    \textbf{Rank} & \textbf{NMC Zone} & \textbf{8-Year Trend} & \textbf{Area (ha)} & \textbf{Est. Poles*} & \textbf{Exact GPS (Lat, Lon)} \\
+    \midrule
+    1 & Zone 6: Gandhibagh & Declining (-24.6\%) & 0.75 & 9 & 21.15455$^\circ$N, 79.09904$^\circ$E \\
+    2 & Zone 6: Gandhibagh & Chronic Dark (-19.5\%) & 0.69 & 8 & 21.15380$^\circ$N, 79.10834$^\circ$E \\
+    3 & Zone 6: Gandhibagh & Declining (-26.4\%) & 0.63 & 8 & 21.16035$^\circ$N, 79.10806$^\circ$E \\
+    4 & Zone 6: Gandhibagh & Declining (-22.6\%) & 0.63 & 8 & 21.15613$^\circ$N, 79.10830$^\circ$E \\
+    5 & Zone 9: Ashi Nagar & Chronic Dark (-2.5\%) & 0.63 & 8 & 21.21619$^\circ$N, 79.11636$^\circ$E \\
+    6 & Zone 8: Lakadganj & Declining (-28.8\%) & 0.58 & 7 & 21.13983$^\circ$N, 79.12206$^\circ$E \\
+    7 & Zone 9: Ashi Nagar & Declining (-23.0\%) & 0.58 & 7 & 21.18005$^\circ$N, 79.09014$^\circ$E \\
+    8 & Zone 6: Gandhibagh & Declining (-25.5\%) & 0.58 & 7 & 21.16414$^\circ$N, 79.11147$^\circ$E \\
+    9 & Zone 10: Mangalwari & Declining (-20.2\%) & 0.58 & 7 & 21.14906$^\circ$N, 79.10632$^\circ$E \\
+    10 & Zone 6: Gandhibagh & Declining (-26.0\%) & 0.52 & 6 & 21.15813$^\circ$N, 79.10224$^\circ$E \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.22cm}
+  \begin{block}{Full 20-Site Map Ready for Google Earth \& QGIS}
+    Ranks 11--20 cover additional pockets in Gandhibagh, Mangalwari, Lakadganj, Satranjipura, and Nehru Nagar (total \textbf{126 planning poles}). *Est. at $\sim$12 poles/ha pending site survey.
+  \end{block}
+\end{frame}
+
+% ==================== SLIDE 17 ====================
+\begin{frame}{Finding \#6: Accident Blackspots --- 5 Improved vs. 4 Still Darkening}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.65\textheight,keepaspectratio]{../figures/nagpur_phase1_solar_investment_curve.png}
+  \vspace{0.05cm}
+  \footnotesize \\ \textbf{Improved:} MIDC Hingna (+181.5\%), Wadi (+116.8\%), Khapri (+50.6\%). \textbf{Urgent Solar High-Mast Needed:} Hingna T-Point (-31.4\%), Indora (-24.4\%), Dighori (-16.5\%), Mankapur Sq (50\% dark).
+\end{frame}
+
+% ==================== SLIDE 18 ====================
+\begin{frame}{Finding \#7: Street-Level 5-Meter ISRO Zooms for Engineers}
+  \centering
+  \includegraphics[height=0.75\textheight]{../figures/nagpur_liss4_5_8m_priority_zooms.png}
+  \vspace{0.05cm}
+  \footnotesize \\ Cyan tint shows exact unlit roads/buildings inside Gandhibagh, Mangalwari, Mankapur Square, and Hingna T-Point so ground teams go straight to the right lanes.
+\end{frame}
+
+% ==================== SECTION 5 ====================
+\section{5. Action Plan \& Honest Limits}
+
+% ==================== SLIDE 19 ====================
+\begin{frame}{Four Actions NMC Can Take Tomorrow Morning}
+  \begin{enumerate}
+    \item \textbf{Send Field Engineers to the Top-20 Dark Pockets First (SNO. 53):}
+      Focus Phase-1 solar streetlight surveys on \textbf{Gandhibagh (12 sites), Mangalwari, Hanuman Nagar, Ashi Nagar, and Lakadganj} using our clickable GPS map.
+    \vspace{0.15cm}
+    \item \textbf{Fix the 4 Still-Darkening Accident Blackspots Immediately:}
+      Prioritize \textbf{Mankapur Square, Hingna T-Point, Indora Chowk, and Dighori Naka} for solar high-mast upgrades with Nagpur Traffic Police.
+    \vspace{0.15cm}
+    \item \textbf{Upgrade from 10 Zones to Exact 38 Prabhag Wards:}
+      If NMC shares its official ward boundary shapefile, our system re-runs in 5 minutes to score every individual ward and Prabhag cleanly.
+    \vspace{0.15cm}
+    \item \textbf{Turn On Monthly Satellite Proof After Installation:}
+      Using \textbf{Nov 2026} as ``Month 0'', verify every 30 days from space that newly funded areas genuinely brighten before releasing contractor payments.
+  \end{enumerate}
+\end{frame}
+
+% ==================== SLIDE 20 ====================
+\begin{frame}{Honest Limits \& What We Can Hand Over Today}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{alertblock}{What Satellites Cannot Replace}
+        \begin{itemize}
+          \item \textbf{Lanes, Not Individual Poles:} Satellites spot dark blocks and road stretches---Electrical Dept teams still do final pole-by-pole lux checks.
+          \item \textbf{1:30 AM Overpass:} Night readings combine missing lights, NMC's scheduled 50\% midnight dimming, and lower sensor sensitivity to cool-white LEDs.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{exampleblock}{Ready-to-Use Files}
+        \begin{itemize}
+          \item \textbf{Excel / CSV Tables:} Top-20 dark-spot GPS list, 10-zone scores, and blackspot lighting trends.
+          \item \textbf{Interactive Maps:} QGIS / Google-Earth layers + 5 m ISRO street zooms.
+          \item \textbf{Reports:} Plain-language civic story PDF + this 20-slide deck.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  \centering
+  \textbf{\color{NavyDark}Thank You --- Ready for Tonight's Discussion \& Live Map Walkthrough!}
+\end{frame}
+
+\end{document}

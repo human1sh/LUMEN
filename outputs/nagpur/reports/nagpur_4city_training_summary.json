@@ -1,0 +1,100 @@
+{
+  "train_cities": [
+    "Delhi_NCR",
+    "Pune",
+    "Bengaluru",
+    "Hyderabad"
+  ],
+  "held_out_test_city": "Nagpur",
+  "train_tiles": 418,
+  "val_tiles": 62,
+  "best_ckpt": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/checkpoints/lumen_unet_isro_4city_24m_best.pt",
+  "ablation": [
+    {
+      "model": "LUMEN 1-City (Delhi -> Zero-Shot Nagpur)",
+      "flux_rel_l1_blk_pct": 0.285,
+      "flux_total_bias_pct": 0.023,
+      "water_mean_ntl": 4.481,
+      "water_leakage_reduction_pct": 97.75,
+      "veg_strict_mean_ntl": 25.833,
+      "veg_strict_reduction_pct": 71.36,
+      "builtup_mean_ntl": 348.72,
+      "urban_contrast_ratio": 9.06,
+      "builtup_auc": 0.719
+    },
+    {
+      "model": "LUMEN 4-City (Delhi+Pune+Blr+Hyd -> Zero-Shot Nagpur)",
+      "flux_rel_l1_blk_pct": 0.223,
+      "flux_total_bias_pct": -0.144,
+      "water_mean_ntl": 8.059,
+      "water_leakage_reduction_pct": 95.95,
+      "veg_strict_mean_ntl": 32.69,
+      "veg_strict_reduction_pct": 63.76,
+      "builtup_mean_ntl": 364.7,
+      "urban_contrast_ratio": 8.01,
+      "builtup_auc": 0.846
+    }
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 7.7244,
+      "val_loss": 6.4208,
+      "val_flux_err_pct": 0.646,
+      "elapsed_s": 127.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 5.354,
+      "val_loss": 5.0436,
+      "val_flux_err_pct": 0.61,
+      "elapsed_s": 258.6
+    },
+    {
+      "epoch": 3,
+      "train_loss": 4.6576,
+      "val_loss": 4.6059,
+      "val_flux_err_pct": 0.491,
+      "elapsed_s": 380.3
+    },
+    {
+      "epoch": 4,
+      "train_loss": 4.4972,
+      "val_loss": 4.503,
+      "val_flux_err_pct": 0.974,
+      "elapsed_s": 527.7
+    },
+    {
+      "epoch": 5,
+      "train_loss": 4.3582,
+      "val_loss": 4.4668,
+      "val_flux_err_pct": 0.642,
+      "elapsed_s": 671.2
+    },
+    {
+      "epoch": 6,
+      "train_loss": 4.0621,
+      "val_loss": 4.4487,
+      "val_flux_err_pct": 0.681,
+      "elapsed_s": 878.6
+    },
+    {
+      "epoch": 7,
+      "train_loss": 4.0925,
+      "val_loss": 4.3678,
+      "val_flux_err_pct": 0.582,
+      "elapsed_s": 1154.6
+    },
+    {
+      "epoch": 8,
+      "train_loss": 4.1664,
+      "val_loss": 4.3836,
+      "val_flux_err_pct": 0.618,
+      "elapsed_s": 1447.8
+    }
+  ],
+  "outputs": {
+    "ablation_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_1city_vs_4city_ablation.csv",
+    "ablation_fig": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_1city_vs_4city_ablation.png"
+  }
+}

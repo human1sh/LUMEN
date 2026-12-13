@@ -1,0 +1,20 @@
+site_name,corridor,group,nearest_nmc_zone,lat,lon,eval_pixels,mean_hd_ntl_2018,mean_hd_ntl_2025,median_hd_ntl_2025,dark_pixel_pct,mean_slope_ntl_yr,pct_change_2018_2025,lighting_status
+Bhandewadi / Pardi Corridor,Pardi (Bhandara Rd),Blackspot,Zone 8: Lakadganj,21.14127,79.15932,260,367.99,414.66,223.98,17.3,7.54,12.7,Brightening (High-Mast / Growth)
+Kalamna Market Square,Pardi / Kamptee,Blackspot,Zone 7: Satranjipura,21.16785,79.14091,94,534.56,721.19,245.32,21.3,30.14,34.9,Brightening (High-Mast / Growth)
+Indora Chowk,Kamptee Rd / Indora,Blackspot,Zone 9: Ashi Nagar,21.17369,79.10073,251,779.53,589.42,316.51,18.7,-17.67,-24.4,Darkening (Dimmed / Unremediated)
+Automotive Square,Kamptee Rd,Blackspot,Zone 9: Ashi Nagar,21.18579,79.11951,188,758.98,711.93,195.73,32.4,-0.88,-6.2,Stable
+Mankapur Square,Koradi Rd,Blackspot,Zone 9: Ashi Nagar,21.18781,79.07909,136,716.9,611.26,16.58,50.0,-7.6,-14.7,Darkening (Dimmed / Unremediated)
+Khapri Naka (MIHAN),Wardha Rd,Blackspot,Zone 1: Laxmi Nagar,21.04935,79.04784,123,894.2,1346.38,1454.05,7.3,74.23,50.6,Brightening (High-Mast / Growth)
+Hingna T-Point,Hingna Rd,Blackspot,Zone 1: Laxmi Nagar,21.12306,79.0378,16,583.34,400.19,83.84,25.0,-9.89,-31.4,Darkening (Dimmed / Unremediated)
+MIDC Hingna / IC Square,Hingna MIDC,Blackspot,Zone 1: Laxmi Nagar,21.12687,79.00639,277,325.96,917.7,443.17,11.2,88.45,181.5,Brightening (High-Mast / Growth)
+Wadi / 8th Mile,Amravati Rd,Blackspot,Zone 2: Dharampeth,21.14914,78.97771,96,160.41,347.72,355.76,3.1,21.75,116.8,Brightening (High-Mast / Growth)
+Dighori Naka,Umred Rd,Blackspot,Zone 5: Nehru Nagar,21.11862,79.12529,279,906.66,757.4,342.84,20.4,-6.83,-16.5,Darkening (Dimmed / Unremediated)
+Variety Square (Sitabuldi),Central Core,Control,Zone 4: Dhantoli,21.1435,79.08099,175,863.84,794.93,27.44,39.4,1.73,-8.0,Stable
+Shankar Nagar Square,West Nagpur,Control,Zone 2: Dharampeth,21.13621,79.06164,45,690.17,649.14,20.96,44.4,4.12,-5.9,Brightening (High-Mast / Growth)
+Law College Square,Amravati Rd Core,Control,Zone 2: Dharampeth,21.14682,79.06189,27,880.45,1015.02,39.56,18.5,27.05,15.3,Brightening (High-Mast / Growth)
+Ajni Square,Wardha Rd Core,Control,Zone 1: Laxmi Nagar,21.11821,79.07211,62,673.75,792.47,55.07,30.6,34.54,17.6,Brightening (High-Mast / Growth)
+Medical Square,Central-South,Control,Zone 3: Hanuman Nagar,21.13145,79.09772,139,886.67,896.35,72.89,30.2,10.96,1.1,Brightening (High-Mast / Growth)
+RBI Square (Civil Lines),Civil Lines,Control,Zone 4: Dhantoli,21.15264,79.08097,59,1560.25,2235.33,1599.3,13.6,119.06,43.3,Brightening (High-Mast / Growth)
+LIC Square,Kamptee Rd Core,Control,Zone 4: Dhantoli,21.15562,79.08176,111,867.47,1264.71,86.1,24.3,67.29,45.8,Brightening (High-Mast / Growth)
+Deekshabhoomi Square,South-West Core,Control,Zone 1: Laxmi Nagar,21.1282,79.06693,40,1623.55,1968.97,2112.65,5.0,47.67,21.3,Brightening (High-Mast / Growth)
+Bajaj Nagar Square,West Nagpur,Control,Zone 1: Laxmi Nagar,21.12759,79.06159,37,849.88,966.91,185.59,10.8,25.89,13.8,Brightening (High-Mast / Growth)

@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\definecolor{nmcblue}{RGB}{20, 62, 118}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=nmcblue,
+    urlcolor=nmcblue
+}
+
+\title{\textbf{\color{nmcblue}Nagpur Municipal Corporation (NMC)}\\
+\large Sovereign ISRO Satellite Data Request Brief (Cartosat-3 \& Auxiliary Layers)}
+\author{Geospatial Analytics \& Urban Intelligence Consultancy}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{1. Purpose \& Scope}
+To standardize Nagpur's municipal geospatial analytics on sovereign ISRO Earth Observation (EO) imagery, this brief specifies the exact satellite datasets required from the \textbf{NRSC Bhoonidhi Portal} (\url{https://bhoonidhi.nrsc.gov.in}) under NMC's \textbf{Government Entity (GE)} account. Standardizing on \textbf{Cartosat-3} provides a unified sub-meter spatial backbone across three NMC initiatives:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Solar Streetlights \& Nightscape Audit (SNO. 53):} Road/arterial-lane isolation and street-level pole placement overlays.
+    \item \textbf{Unique Property Card (UPID) Registry:} Individual roof footprint extraction and property counting in dense urban wards.
+    \item \textbf{Gardens, Grounds \& Vacant Land Inventory:} Mapping parks, playgrounds, and developable open parcels for future urban planning.
+\end{enumerate}
+
+\section*{2. Area of Interest (AOI)}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{City:} Nagpur Municipal Corporation Limits, Maharashtra ($\approx 227\text{ km}^2$)
+    \item \textbf{WGS84 Bounding Box:} \texttt{78.9752°E -- 79.1988°E, 21.0330°N -- 21.2510°N}
+    \item \textbf{Target Projection:} \texttt{EPSG:32644} (WGS 84 / UTM Zone 44N)
+\end{itemize}
+
+\section*{3. ISRO Bhoonidhi Data Indent (Government Entity — Free Tier)}
+Under the Indian Space Policy (2023), sub-5\,m data is \textbf{free of cost} for verified Indian Government Entities with a formal declaration. Ordering \textbf{PAN} and \textbf{MX} separately avoids pre-processing pan-sharpening fees; fusion will be performed in-house.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llccX@{}}
+\toprule
+\textbf{Satellite / Product} & \textbf{Resolution} & \textbf{Scene Size} & \textbf{Est. Qty} & \textbf{Primary Use \& Cost (GE)} \\
+\midrule
+\textbf{Cartosat-3 PAN} (GEO Orthokit / Ortho) & 0.28\,m -- 0.45\,m & $17 \times 17\text{ km}$ & 2--3 scenes & Roof edges, compound walls, road curbs, narrow lanes. \textbf{Cost: Free (GE)} \\
+\addlinespace
+\textbf{Cartosat-3 MX} (B, G, R, NIR; Ortho) & 1.10\,m & $17 \times 17\text{ km}$ & 2--3 scenes & True-color baseline, \texttt{NDVI}/\texttt{SAVI} vegetation \& park mapping. \textbf{Cost: Free (GE)} \\
+\addlinespace
+\textbf{EOS-04 (RISAT-1A) SAR} (FRS-1, L2A) & $\sim 3.0\text{ m}$ & Full swath & 1 scene & C-band radar backscatter to separate flat asphalt roads from buildings/shadows. \textbf{Cost: Free (GE)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{4. Internal NMC GIS \& Municipal Records Required}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{NMC Zone \& Ward Boundaries:} Official polygon shapefiles for all 10 administrative zones.
+    \item \textbf{NMC Road Network:} Arterial, collector, and inner-lane centerlines (for Project 1 streetlight corridors).
+    \item \textbf{Property Tax / City Survey (CTS) Layer:} Anonymized assessment records and parcel polygons (for Project 2 UPID linkage and owner-count aggregation).
+\end{itemize}
+
+\section*{5. Already Secured Locally (No Indent Needed)}
+The following open-tier datasets are already downloaded, aligned to \texttt{EPSG:32644}, and ready for auxiliary physics/spectral fusion (SWIR \texttt{MNDWI} water masking, \texttt{BSI} bare-soil separation, and nighttime radiance):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{ISRO ResourceSat-2A LISS-3 BOA (24\,m):} Green, Red, NIR, and \textbf{SWIR} (\texttt{BAND5}).
+    \item \textbf{ISRO ResourceSat-2A LISS-4 MX70 (5.0\,m):} Green, Red, and NIR.
+    \item \textbf{NASA Black Marble (\texttt{VNP46A4} / \texttt{VNP46A3}):} Annual nighttime lights archive (2018--2026).
+\end{itemize}
+
+\end{document}
