@@ -1,0 +1,19 @@
+{
+  "sensor": "ISRO ResourceSat-2A LISS-4 MX70 (L2)",
+  "pixel_size_m": 5.0,
+  "shape_hw": [
+    4884,
+    4704
+  ],
+  "valid_pct": 100.0,
+  "impervious_5_8m_area_km2": 135.79,
+  "dark_threshold_p25_ntl": 54.15,
+  "outputs": {
+    "fcc_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_liss4_fcc_fullres_5_8m.png",
+    "rgb_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_isro_only_truecolor_5m.png",
+    "fcc_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_liss4_fcc_5_8m.tif",
+    "rgb_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_isro_only_truecolor_5m.tif",
+    "ndvi_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_liss4_ndvi_5_8m.tif",
+    "priority_zooms_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_liss4_5_8m_priority_zooms.png"
+  }
+}

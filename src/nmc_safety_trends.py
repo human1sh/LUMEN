@@ -374,7 +374,7 @@ def run_nmc_safety_trends(cfg: Dict[str, Any], slug: str = "nagpur") -> Dict[str
       2. Per-zone Streetlight Provisioning & Maintenance Deficit Index (SPMDI)
       3. Accident Blackspot x Streetlight Illumination correlation & remediation audit
     """
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    city_dir = Path(cfg["paths"]["outputs_dir"])
     geo_dir = city_dir / "geotiffs"
     fig_dir = city_dir / "figures"
     rep_dir = city_dir / "reports"

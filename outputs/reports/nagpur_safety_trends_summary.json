@@ -57,13 +57,13 @@
     "spearman_blackspot_vs_median_ntl_p": 0.1997
   },
   "outputs": {
-    "slope_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_ntl_trend_slope_24m.tif",
-    "trend_class_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_ntl_trend_class_24m.tif",
-    "spmdi_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_spmdi_negligence_index.csv",
-    "blackspot_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_blackspot_lighting_audit.csv",
-    "blackspot_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_blackspots_audit.gpkg",
-    "trend_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_streetlight_trend_map.png",
-    "spmdi_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_spmdi_ward_negligence.png",
-    "correlation_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_accident_lighting_correlation.png"
+    "slope_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_ntl_trend_slope_24m.tif",
+    "trend_class_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_ntl_trend_class_24m.tif",
+    "spmdi_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_spmdi_negligence_index.csv",
+    "blackspot_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_blackspot_lighting_audit.csv",
+    "blackspot_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_blackspots_audit.gpkg",
+    "trend_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_streetlight_trend_map.png",
+    "spmdi_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_spmdi_ward_negligence.png",
+    "correlation_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_accident_lighting_correlation.png"
   }
 }

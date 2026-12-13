@@ -20,7 +20,7 @@ ZERO_MILE_LON = 79.0806
 
 
 def _load_nagpur_stack(cfg: Dict[str, Any], slug: str = "nagpur") -> Dict[str, Any]:
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    city_dir = Path(cfg["paths"]["outputs_dir"])
     geo_dir = city_dir / "geotiffs"
     rep_dir = city_dir / "reports"
 

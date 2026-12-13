@@ -194,7 +194,7 @@ def evaluate_checkpoint_on_nagpur(
 ) -> Tuple[Dict[str, Any], np.ndarray]:
     """Run strict zero-shot 4-pillar evaluation of a checkpoint on Nagpur's 24 m LISS-3 scene."""
     root = Path(cfg["project_root"])
-    proc_dir = root / "data" / "nagpur" / "processed"
+    proc_dir = root / "data" / "test" / "nagpur" / "processed"
     scale = int(cfg["grid"]["scale_factor"])
     tile_lr = int(cfg["grid"]["tile_size_lr"])
     ndwi_thr = float(cfg["physics"]["ndwi_water_thresh"])
@@ -314,10 +314,10 @@ def train_multicity_model(
     tile_lr = int(cfg["grid"]["tile_size_lr"])
 
     city_dirs = {
-        "Delhi_NCR": root / "data" / "isro_train" / "raw" / "extracted",
-        "Pune": root / "data" / "pune" / "raw" / "extracted",
-        "Bengaluru": root / "data" / "bengaluru" / "raw" / "extracted",
-        "Hyderabad": root / "data" / "hyderabad" / "raw" / "extracted",
+        "Delhi_NCR": root / "data" / "train" / "isro_train" / "raw" / "extracted",
+        "Pune": root / "data" / "train" / "pune" / "raw" / "extracted",
+        "Bengaluru": root / "data" / "train" / "bengaluru" / "raw" / "extracted",
+        "Hyderabad": root / "data" / "train" / "hyderabad" / "raw" / "extracted",
     }
 
     print("=== EXTRACTING BALANCED 4-CITY ISRO LISS-3 BOA TRAINING TILES (NAGPUR HELD OUT) ===")
@@ -435,8 +435,8 @@ def train_multicity_model(
     m_1city, pred_1 = evaluate_checkpoint_on_nagpur(cfg, ckpt_1city, "LUMEN 1-City (Delhi -> Zero-Shot Nagpur)")
     m_4city, pred_4 = evaluate_checkpoint_on_nagpur(cfg, best_4city_path, "LUMEN 4-City (Delhi+Pune+Blr+Hyd -> Zero-Shot Nagpur)")
 
-    rep_dir = Path(cfg["paths"]["outputs_dir"]) / "nagpur" / "reports"
-    fig_dir = Path(cfg["paths"]["outputs_dir"]) / "nagpur" / "figures"
+    rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
+    fig_dir = Path(cfg["paths"]["outputs_dir"]) / "figures"
     ablation_df = pd.DataFrame([m_1city, m_4city])
     ablation_csv = rep_dir / "nagpur_1city_vs_4city_ablation.csv"
     ablation_df.to_csv(ablation_csv, index=False)

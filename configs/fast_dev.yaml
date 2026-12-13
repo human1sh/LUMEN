@@ -5,26 +5,26 @@ project:
 
 paths:
   data_root: "data"
-  viirs_raw: "data/2022_MosaickData.tif"
+  viirs_raw: "data/ntl/all_india/2022_MosaickData.tif"
   checkpoints_dir: "checkpoints"
 
-  train_raw_dir: "data/isro_train/raw"
-  processed_dir: "data/isro_train/processed"
-  tiles_dir: "data/isro_train/processed/tiles"
-  optical_green_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND2.tif"
-  optical_red_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND3.tif"
-  optical_nir_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND4.tif"
-  optical_swir_raw: "data/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND5.tif"
+  train_raw_dir: "data/train/isro_train/raw"
+  processed_dir: "data/train/isro_train/processed"
+  tiles_dir: "data/train/isro_train/processed/tiles"
+  optical_green_raw: "data/train/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND2.tif"
+  optical_red_raw: "data/train/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND3.tif"
+  optical_nir_raw: "data/train/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND4.tif"
+  optical_swir_raw: "data/train/isro_train/raw/extracted/RA306OCT2026051009009600051PSANSTUCSRHTDF/BAND5.tif"
 
-  viirs_coarse: "data/isro_train/processed/viirs_384m_utm.tif"
-  optical_coarse: "data/isro_train/processed/optical_384m_utm.tif"
-  tile_index: "data/isro_train/processed/tile_index.csv"
-  split_map: "data/isro_train/processed/split_map_384m.tif"
+  viirs_coarse: "data/train/isro_train/processed/viirs_384m_utm.tif"
+  optical_coarse: "data/train/isro_train/processed/optical_384m_utm.tif"
+  tile_index: "data/train/isro_train/processed/tile_index.csv"
+  split_map: "data/train/isro_train/processed/split_map_384m.tif"
 
   outputs_dir: "outputs"
-  geotiffs_dir: "outputs/nagpur/geotiffs"
-  figures_dir: "outputs/nagpur/figures"
-  reports_dir: "outputs/nagpur/reports"
+  geotiffs_dir: "outputs/geotiffs"
+  figures_dir: "outputs/figures"
+  reports_dir: "outputs/reports"
 
 grid:
   scale_factor: 16

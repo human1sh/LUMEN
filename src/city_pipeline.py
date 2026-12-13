@@ -265,10 +265,10 @@ def run_city_pipeline(
     bbox, resolved_label = resolve_aoi_bbox(place=place, bbox_str=bbox_str, aoi_vector=aoi_vector)
     label = city_name or resolved_label
     slug = slugify_name(label)
-    data_root = Path(cfg["project_root"]) / "data" / slug
+    data_root = Path(cfg["project_root"]) / "data" / ("test" if slug == "nagpur" else "train") / slug
     raw_dir = data_root / "raw"
     processed_dir = data_root / "processed"
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    city_dir = Path(cfg["paths"]["outputs_dir"]) if slug == "nagpur" else Path(cfg["paths"]["outputs_dir"]) / slug
     figures_dir = city_dir / "figures"
     geotiffs_dir = city_dir / "geotiffs"
     reports_dir = city_dir / "reports"

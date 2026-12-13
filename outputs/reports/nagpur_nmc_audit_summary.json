@@ -293,14 +293,14 @@
     }
   ],
   "outputs": {
-    "darkspot_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_darkspot_priorities.csv",
-    "darkspot_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/geotiffs/nagpur_darkspot_priorities.gpkg",
-    "zone_benchmark_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_zone_benchmark.csv",
-    "lake_audit_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_lake_audit.csv",
-    "timeline_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/reports/nagpur_timeline_2018_2025.csv",
-    "overview_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_darkspots_overview.png",
-    "wardha_jaitala_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_wardha_jaitala_zoom.png",
-    "lakes_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_lakes_spillover_zoom.png",
-    "timeline_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/nagpur/figures/nagpur_timeline_2018_2025.png"
+    "darkspot_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_darkspot_priorities.csv",
+    "darkspot_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_darkspot_priorities.gpkg",
+    "zone_benchmark_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_zone_benchmark.csv",
+    "lake_audit_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_lake_audit.csv",
+    "timeline_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_timeline_2018_2025.csv",
+    "overview_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_darkspots_overview.png",
+    "wardha_jaitala_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_wardha_jaitala_zoom.png",
+    "lakes_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_lakes_spillover_zoom.png",
+    "timeline_figure": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_timeline_2018_2025.png"
   }
 }

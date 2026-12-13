@@ -78,7 +78,7 @@ def run_stage(stage: str, cfg: dict, args: argparse.Namespace) -> None:
         else:
             bbox = (78.9752182, 21.0329736, 79.1988461, 21.2510022)
             slug = args.name or "nagpur"
-        fetch_city_blackmarble_stack(bbox, Path(cfg["project_root"]) / "data" / slug / "blackmarble", project_root=Path(cfg["project_root"]))
+        fetch_city_blackmarble_stack(bbox, Path(cfg["project_root"]) / "data" / "test" / slug / "blackmarble", project_root=Path(cfg["project_root"]))
     elif stage == "nmc_audit":
         run_nmc_audit(cfg, slug=args.name or "nagpur")
     elif stage == "nmc_trends":

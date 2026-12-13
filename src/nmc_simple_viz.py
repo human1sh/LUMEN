@@ -401,7 +401,7 @@ def _plot_5_blackspot_change_simple(stack: Dict[str, Any], out_path: Path) -> Pa
 
 def _plot_6_all20_liss4_zooms(cfg: Dict[str, Any], out_path: Path, slug: str = "nagpur") -> Path:
     """6. 5-meter ISRO LISS-4 street-level zooms for ALL 20 vulnerable & critical dark-spot clusters."""
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    city_dir = Path(cfg["paths"]["outputs_dir"])
     geo_dir = city_dir / "geotiffs"
     rep_dir = city_dir / "reports"
 
@@ -625,7 +625,7 @@ def _plot_7_accident_vs_normal_simple(stack: Dict[str, Any], out_path: Path) -> 
 
 def _plot_8_vulnerable_areas_from_csv(cfg: Dict[str, Any], out_path: Path, slug: str = "nagpur") -> Path:
     """8. Ranked list & zone roll-up of the 20 most vulnerable pockets directly from darkspot_priorities.csv."""
-    rep_dir = Path(cfg["paths"]["outputs_dir"]) / slug / "reports"
+    rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
     df = pd.read_csv(rep_dir / f"{slug}_darkspot_priorities.csv").sort_values("rank", ascending=True).head(20)
     df_plot = df.sort_values("rank", ascending=False).reset_index(drop=True)  # Rank #1 at top
 
@@ -712,7 +712,7 @@ def _plot_8_vulnerable_areas_from_csv(cfg: Dict[str, Any], out_path: Path, slug:
 
 def _plot_9_sources_and_references(cfg: Dict[str, Any], out_path: Path, slug: str = "nagpur") -> Path:
     """9. Clean Figure-by-Figure Reference Sheet listing data sources, satellites, and statistics."""
-    rep_dir = Path(cfg["paths"]["outputs_dir"]) / slug / "reports"
+    rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
     ds_df = pd.read_csv(rep_dir / f"{slug}_darkspot_priorities.csv").sort_values("rank").head(20)
     spmdi_df = pd.read_csv(rep_dir / f"{slug}_spmdi_negligence_index.csv")
     bs_df = pd.read_csv(rep_dir / f"{slug}_blackspot_lighting_audit.csv")
@@ -883,7 +883,7 @@ def _export_figures_pdf(image_paths: List[Path], out_pdf: Path) -> Path:
 def run_nmc_simple_viz(cfg: Dict[str, Any], slug: str = "nagpur") -> Dict[str, str]:
     """Generate 9 simplified, chronologically named Nagpur figures + combined PDF in outputs/nagpur/figures_simple/."""
     stack = _load_nagpur_stack(cfg, slug=slug)
-    out_dir = Path(cfg["paths"]["outputs_dir"]) / slug / "figures_simple"
+    out_dir = Path(cfg["paths"]["outputs_dir"]) / "figures_simple"
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale_file in list(out_dir.glob("*.png")) + list(out_dir.glob("*.pdf")):
         stale_file.unlink()

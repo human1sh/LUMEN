@@ -70,9 +70,9 @@ def run_nagpur_liss4_repurpose(cfg: Dict[str, Any], slug: str = "nagpur") -> Dic
       4. Fuse 24 m LUMEN 2025 HD-NTL & Dark-Spot polygons onto 5.8 m LISS-4 for street-level zoom panels
     """
     root = Path(cfg["project_root"])
-    l4_raw = root / "data" / slug / "liss4" / "raw"
-    l4_proc = root / "data" / slug / "liss4" / "processed"
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    l4_raw = root / "data" / "test" / slug / "liss4" / "raw"
+    l4_proc = root / "data" / "test" / slug / "liss4" / "processed"
+    city_dir = Path(cfg["paths"]["outputs_dir"])
     fig_dir = city_dir / "figures"
     geo_dir = city_dir / "geotiffs"
     rep_dir = city_dir / "reports"

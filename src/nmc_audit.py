@@ -557,8 +557,8 @@ def run_nmc_audit(
       - Generates SNO. 88-90 Wardha Road-Jaitala & SNO. 107-108 Lakes Audit & Stakeholder Figures
     """
     root = Path(cfg["project_root"])
-    proc_dir = root / "data" / slug / "processed"
-    city_dir = Path(cfg["paths"]["outputs_dir"]) / slug
+    proc_dir = root / "data" / "test" / slug / "processed"
+    city_dir = Path(cfg["paths"]["outputs_dir"])
     geo_dir = city_dir / "geotiffs"
     fig_dir = city_dir / "figures"
     rep_dir = city_dir / "reports"
@@ -631,7 +631,7 @@ def run_nmc_audit(
     # Multi-Year Zero-Shot 24 m HD-NTL Timeline
     # Priority 1: Pure single-source NASA Black Marble Collection 002 (VNP46A4_2018..2025.tif)
     # Priority 2: Local topic17 India VIIRS mosaics (2018..2022)
-    bm_dir = root / "data" / slug / "blackmarble"
+    bm_dir = root / "data" / "test" / slug / "blackmarble"
     bm_years = sorted(
         int(p.stem.split("_")[1])
         for p in bm_dir.glob("VNP46A4_*.tif")
