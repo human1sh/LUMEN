@@ -95,6 +95,6 @@
   ],
   "outputs": {
     "ablation_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_1city_vs_4city_ablation.csv",
-    "ablation_fig": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_1city_vs_4city_ablation.png"
+    "ablation_fig": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/05_nagpur_1city_vs_4city_ablation.png"
   }
 }
