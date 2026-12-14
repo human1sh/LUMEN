@@ -67,6 +67,7 @@ training:
     veg: 3.0                # Convex linear dense-vegetation suppression (NDVI > 0.45)
     tv_edge: 0.40           # Optical edge-aware smoothness
     prior_align: 2.5        # Structural prior anchoring built-up/road concentration
+    tail_imbalance: 1.5     # Imbalanced EO tail weighting (bright arterials + dim built-up pockets)
 
 wald:
   degrade_factor: 4         # 384m -> 1.536 km -> super-resolve back to 384m

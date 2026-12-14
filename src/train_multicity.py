@@ -16,7 +16,7 @@ from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 from sklearn.metrics import roc_auc_score
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
 from src.baselines import bicubic_upsample_ntl, index_weighted_disaggregation
 from src.bhoonidhi import compute_mndwi, extract_isro_optical_bands, scale_isro_optical_sr
@@ -320,24 +320,39 @@ def train_multicity_model(
         "Hyderabad": root / "data" / "train" / "hyderabad" / "raw" / "extracted",
     }
 
-    print("=== EXTRACTING BALANCED 4-CITY ISRO LISS-3 BOA TRAINING TILES (NAGPUR HELD OUT) ===")
+    print("=== EXTRACTING BALANCED MULTI-CITY ISRO LISS-3 BOA TRAINING TILES (NAGPUR HELD OUT) ===")
     all_train: List[Dict[str, np.ndarray]] = []
     all_val: List[Dict[str, np.ndarray]] = []
     used_cities: List[str] = []
     for cname, cdir in city_dirs.items():
         if not cdir.exists():
-            raise FileNotFoundError(f"Missing extracted ISRO LISS-3 directory for {cname}: {cdir}")
+            print(f"  [skip] {cname} directory not found ({cdir})")
+            continue
         tr, va = _extract_city_tiles(
             cname, cdir, viirs_path, scale=scale, tile_lr=tile_lr, max_tiles_per_city=max_tiles_per_city
         )
         all_train.extend(tr)
         all_val.extend(va)
         used_cities.append(cname)
+    if not all_train:
+        raise FileNotFoundError("No training city scenes found under data/train/*/raw/extracted.")
+
+    # Imbalance-aware tile sampling: upweight urban dark-pocket & bright arterial tail tiles
+    sample_weights: List[float] = []
+    for s in all_train:
+        opt = s["optical"]
+        built = (opt[3] < 0.25) & (opt[4] <= 0.0) & (s["valid"] > 0.5)
+        built_frac = float(built.mean())
+        mean_ntl = float(s["ntl_lr"].mean())
+        # Both bright arterial tiles and dim dense built-up pockets get higher sampling priority
+        w = 1.0 + 2.0 * built_frac * float(np.log1p(mean_ntl)) + 1.5 * built_frac * float(mean_ntl < 15.0)
+        sample_weights.append(max(w, 0.25))
 
     train_ds = InMemoryMultiCityTileDataset(all_train, augment=True)
     val_ds = InMemoryMultiCityTileDataset(all_val, augment=False)
     bs = int(cfg["training"]["batch_size"])
-    train_loader = DataLoader(train_ds, batch_size=bs, shuffle=True, num_workers=0)
+    sampler = WeightedRandomSampler(sample_weights, num_samples=len(sample_weights), replacement=True)
+    train_loader = DataLoader(train_ds, batch_size=bs, sampler=sampler, num_workers=0)
     val_loader = DataLoader(val_ds, batch_size=bs, shuffle=False, num_workers=0)
 
     model = DualBranchPhysicsUNet(
@@ -346,6 +361,11 @@ def train_multicity_model(
         base_ch=int(cfg["model"]["base_channels"]),
         scale=scale,
     ).to(device)
+    ckpt_dir = Path(cfg["paths"]["checkpoints_dir"])
+    base_4city_ckpt = ckpt_dir / "lumen_unet_isro_4city_24m_best.pt"
+    if base_4city_ckpt.exists():
+        model.load_state_dict(torch.load(base_4city_ckpt, map_location=device)["model_state_dict"])
+        print(f"  Warm-started from {base_4city_ckpt.name} for imbalance-aware fine-tuning")
 
     lw = cfg["training"]["loss_weights"]
     criterion = PhysicsGuidedNTLLoss(
@@ -358,14 +378,14 @@ def train_multicity_model(
         w_veg=float(lw["veg"]),
         w_tv_edge=float(lw["tv_edge"]),
         w_prior=float(lw["prior_align"]),
+        w_tail_imbalance=float(lw.get("tail_imbalance", 1.5)),
     ).to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=float(cfg["training"]["lr"]), weight_decay=float(cfg["training"]["weight_decay"]))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=float(cfg["training"]["lr"]) * 0.5, weight_decay=float(cfg["training"]["weight_decay"]))
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
 
-    ckpt_dir = Path(cfg["paths"]["checkpoints_dir"])
-    best_4city_path = ckpt_dir / "lumen_unet_isro_4city_24m_best.pt"
-    print(f"\nTraining 4-City LUMEN U-Net on {used_cities} | device={device} | params={count_parameters(model):,}")
+    best_imbal_path = ckpt_dir / "lumen_unet_isro_imbalanced_24m_best.pt"
+    print(f"\nTraining Imbalance-Aware LUMEN U-Net on {used_cities} | device={device} | params={count_parameters(model):,}")
     print(f"  Total train tiles: {len(train_ds)} | val tiles: {len(val_ds)} | epochs: {epochs}")
 
     best_val = float("inf")
@@ -424,7 +444,7 @@ def train_multicity_model(
                     "config": cfg["model"],
                     "scale": scale,
                 },
-                best_4city_path,
+                best_imbal_path,
             )
             mark = " *"
         history.append({"epoch": epoch, "train_loss": round(tr_loss, 4), "val_loss": round(va_loss, 4), "val_flux_err_pct": round(100.0 * va_flux, 3), "elapsed_s": elapsed})
@@ -433,46 +453,27 @@ def train_multicity_model(
     # Head-to-head Zero-Shot Evaluation on HELD-OUT NAGPUR
     ckpt_1city = ckpt_dir / "lumen_unet_isro_24m_best.pt"
     m_1city, pred_1 = evaluate_checkpoint_on_nagpur(cfg, ckpt_1city, "LUMEN 1-City (Delhi -> Zero-Shot Nagpur)")
-    m_4city, pred_4 = evaluate_checkpoint_on_nagpur(cfg, best_4city_path, "LUMEN 4-City (Delhi+Pune+Blr+Hyd -> Zero-Shot Nagpur)")
+    m_imbal, pred_imbal = evaluate_checkpoint_on_nagpur(cfg, best_imbal_path, "LUMEN Imbalance-Aware Multi-City -> Zero-Shot Nagpur")
 
     rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
     fig_dir = Path(cfg["paths"]["outputs_dir"]) / "figures"
-    ablation_df = pd.DataFrame([m_1city, m_4city])
-    ablation_csv = rep_dir / "nagpur_1city_vs_4city_ablation.csv"
+    ablation_df = pd.DataFrame([m_1city, m_imbal])
+    ablation_csv = rep_dir / "nagpur_imbalance_ablation.csv"
     ablation_df.to_csv(ablation_csv, index=False)
-
-    # Comparison figure
-    fig, axes = plt.subplots(1, 3, figsize=(17.0, 5.2), dpi=170)
-    vmax = max(float(np.percentile(np.log1p(pred_4), 99.5)), 1.0)
-    axes[0].imshow(np.log1p(pred_1), cmap="inferno", vmin=0.0, vmax=vmax)
-    axes[0].set_title(f"1-City Zero-Shot (Delhi → Nagpur)\nFlux={m_1city['flux_rel_l1_blk_pct']}% | Water↓={m_1city['water_leakage_reduction_pct']}% | AUC={m_1city['builtup_auc']}", fontsize=9.2, fontweight="bold")
-    axes[1].imshow(np.log1p(pred_4), cmap="inferno", vmin=0.0, vmax=vmax)
-    axes[1].set_title(f"4-City Zero-Shot (Del+Pun+Blr+Hyd → Nagpur)\nFlux={m_4city['flux_rel_l1_blk_pct']}% | Water↓={m_4city['water_leakage_reduction_pct']}% | AUC={m_4city['builtup_auc']}", fontsize=9.2, fontweight="bold")
-    diff = pred_4 - pred_1
-    dlim = max(float(np.percentile(np.abs(diff), 98)), 5.0)
-    im = axes[2].imshow(diff, cmap="RdBu_r", vmin=-dlim, vmax=dlim)
-    plt.colorbar(im, ax=axes[2], fraction=0.046, pad=0.03, label="4-City − 1-City NTL")
-    axes[2].set_title("4-City − 1-City Radiance Refinement\nRed = Sharper Urban | Blue = Tighter Suppression", fontsize=9.5, fontweight="bold")
-    for ax in axes:
-        ax.set_xticks([]); ax.set_yticks([])
-    plt.tight_layout()
-    ablation_fig = fig_dir / "nagpur_1city_vs_4city_ablation.png"
-    fig.savefig(ablation_fig, bbox_inches="tight")
-    plt.close(fig)
 
     summary = {
         "train_cities": used_cities,
         "held_out_test_city": "Nagpur",
         "train_tiles": len(train_ds),
         "val_tiles": len(val_ds),
-        "best_ckpt": str(best_4city_path),
-        "ablation": [m_1city, m_4city],
+        "best_ckpt": str(best_imbal_path),
+        "ablation": [m_1city, m_imbal],
         "history": history,
-        "outputs": {"ablation_csv": str(ablation_csv), "ablation_fig": str(ablation_fig)},
+        "outputs": {"ablation_csv": str(ablation_csv)},
     }
-    with open(rep_dir / "nagpur_4city_training_summary.json", "w", encoding="utf-8") as f:
+    with open(rep_dir / "nagpur_imbalance_training_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print("\n=== 4-CITY PAN-INDIAN ZERO-SHOT ABLATION ON NAGPUR ===")
+    print("\n=== IMBALANCE-AWARE MULTI-CITY ZERO-SHOT ABLATION ON NAGPUR ===")
     print(ablation_df.to_string(index=False))
     return summary

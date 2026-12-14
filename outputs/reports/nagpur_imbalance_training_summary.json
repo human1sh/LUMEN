@@ -1,0 +1,98 @@
+{
+  "train_cities": [
+    "Pune",
+    "Bengaluru",
+    "Hyderabad"
+  ],
+  "held_out_test_city": "Nagpur",
+  "train_tiles": 313,
+  "val_tiles": 47,
+  "best_ckpt": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/checkpoints/lumen_unet_isro_imbalanced_24m_best.pt",
+  "ablation": [
+    {
+      "model": "LUMEN 1-City (Delhi -> Zero-Shot Nagpur)",
+      "flux_rel_l1_blk_pct": 0.285,
+      "flux_total_bias_pct": 0.023,
+      "water_mean_ntl": 4.481,
+      "water_leakage_reduction_pct": 97.75,
+      "veg_strict_mean_ntl": 25.833,
+      "veg_strict_reduction_pct": 71.36,
+      "builtup_mean_ntl": 348.72,
+      "urban_contrast_ratio": 9.06,
+      "builtup_auc": 0.719
+    },
+    {
+      "model": "LUMEN Imbalance-Aware Multi-City -> Zero-Shot Nagpur",
+      "flux_rel_l1_blk_pct": 0.151,
+      "flux_total_bias_pct": -0.131,
+      "water_mean_ntl": 11.044,
+      "water_leakage_reduction_pct": 94.45,
+      "veg_strict_mean_ntl": 31.455,
+      "veg_strict_reduction_pct": 65.13,
+      "builtup_mean_ntl": 376.68,
+      "urban_contrast_ratio": 8.42,
+      "builtup_auc": 0.899
+    }
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 4.0434,
+      "val_loss": 4.7441,
+      "val_flux_err_pct": 0.767,
+      "elapsed_s": 76.6
+    },
+    {
+      "epoch": 2,
+      "train_loss": 4.3119,
+      "val_loss": 4.784,
+      "val_flux_err_pct": 0.877,
+      "elapsed_s": 180.4
+    },
+    {
+      "epoch": 3,
+      "train_loss": 4.2027,
+      "val_loss": 4.7999,
+      "val_flux_err_pct": 0.7,
+      "elapsed_s": 375.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 4.1042,
+      "val_loss": 4.758,
+      "val_flux_err_pct": 0.781,
+      "elapsed_s": 527.9
+    },
+    {
+      "epoch": 5,
+      "train_loss": 4.1586,
+      "val_loss": 4.7765,
+      "val_flux_err_pct": 0.854,
+      "elapsed_s": 710.1
+    },
+    {
+      "epoch": 6,
+      "train_loss": 4.1693,
+      "val_loss": 4.7138,
+      "val_flux_err_pct": 0.741,
+      "elapsed_s": 854.2
+    },
+    {
+      "epoch": 7,
+      "train_loss": 4.0186,
+      "val_loss": 4.7161,
+      "val_flux_err_pct": 0.825,
+      "elapsed_s": 994.7
+    },
+    {
+      "epoch": 8,
+      "train_loss": 4.0703,
+      "val_loss": 4.7754,
+      "val_flux_err_pct": 0.874,
+      "elapsed_s": 1134.8
+    }
+  ],
+  "outputs": {
+    "ablation_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_imbalance_ablation.csv"
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "total_segments_scored": 33873,
+  "named_corridors_scored": 218,
+  "tier_counts": {
+    "Moderate": 17753,
+    "Lit": 9365,
+    "High": 5843,
+    "Critical": 912
+  },
+  "canopy_occluded_segments_gt30pct": 869,
+  "qfield_audit_segments": 6755,
+  "total_est_solar_poles_critical_high": 42696,
+  "top_10_named_dark_corridors": [
+    {
+      "name": "Mankapur Square",
+      "nmc_zone": "Zone 9: Ashi Nagar",
+      "segments": 4,
+      "total_length_m": 92.4,
+      "mean_ntl_4_8m": 3.381999969482422,
+      "max_criticality": 1.0,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.9769999980926514,
+      "est_solar_poles": 4,
+      "mid_lat": 21.188,
+      "mid_lon": 79.079
+    },
+    {
+      "name": "Tathagat Square",
+      "nmc_zone": "Zone 9: Ashi Nagar",
+      "segments": 4,
+      "total_length_m": 52.0,
+      "mean_ntl_4_8m": 7.2179999351501465,
+      "max_criticality": 0.8029999732971191,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.8450000286102295,
+      "est_solar_poles": 4,
+      "mid_lat": 21.189,
+      "mid_lon": 79.1
+    },
+    {
+      "name": "Nandanvan Main Road",
+      "nmc_zone": "Zone 3: Hanuman Nagar",
+      "segments": 1,
+      "total_length_m": 1606.9,
+      "mean_ntl_4_8m": 6.25,
+      "max_criticality": 0.7440000176429749,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.8399999737739563,
+      "est_solar_poles": 54,
+      "mid_lat": 21.131,
+      "mid_lon": 79.119
+    },
+    {
+      "name": "Ajni Road",
+      "nmc_zone": "Zone 4: Dhantoli",
+      "segments": 2,
+      "total_length_m": 819.2,
+      "mean_ntl_4_8m": 6.824999809265137,
+      "max_criticality": 0.7400000095367432,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.8259999752044678,
+      "est_solar_poles": 27,
+      "mid_lat": 21.131,
+      "mid_lon": 79.083
+    },
+    {
+      "name": "Nandanvan Main Road",
+      "nmc_zone": "Zone 10: Mangalwari",
+      "segments": 2,
+      "total_length_m": 176.4,
+      "mean_ntl_4_8m": 1.9800000190734863,
+      "max_criticality": 0.7009999752044678,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.8080000281333923,
+      "est_solar_poles": 6,
+      "mid_lat": 21.139,
+      "mid_lon": 79.12
+    },
+    {
+      "name": "Chindwada Road",
+      "nmc_zone": "Zone 4: Dhantoli",
+      "segments": 1,
+      "total_length_m": 130.3,
+      "mean_ntl_4_8m": 26.700000762939453,
+      "max_criticality": 0.7599999904632568,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.7870000004768372,
+      "est_solar_poles": 4,
+      "mid_lat": 21.156,
+      "mid_lon": 79.081
+    },
+    {
+      "name": "Sheo Dan Mal Mokha Marg",
+      "nmc_zone": "Zone 4: Dhantoli",
+      "segments": 1,
+      "total_length_m": 566.3,
+      "mean_ntl_4_8m": 18.729999542236328,
+      "max_criticality": 0.7099999785423279,
+      "mean_canopy_occluded": 0.143,
+      "priority_score": 0.7850000262260437,
+      "est_solar_poles": 19,
+      "mid_lat": 21.139,
+      "mid_lon": 79.076
+    },
+    {
+      "name": "Wardha Road flyover",
+      "nmc_zone": "Zone 4: Dhantoli",
+      "segments": 1,
+      "total_length_m": 369.1,
+      "mean_ntl_4_8m": 8.319999694824219,
+      "max_criticality": 0.6499999761581421,
+      "mean_canopy_occluded": 0.0,
+      "priority_score": 0.7839999794960022,
+      "est_solar_poles": 12,
+      "mid_lat": 21.145,
+      "mid_lon": 79.081
+    },
+    {
+      "name": "Wardha Road",
+      "nmc_zone": "Zone 4: Dhantoli",
+      "segments": 2,
+      "total_length_m": 442.0,
+      "mean_ntl_4_8m": 28.46500015258789,
+      "max_criticality": 0.800000011920929,
+      "mean_canopy_occluded": 0.214,
+      "priority_score": 0.7739999890327454,
+      "est_solar_poles": 15,
+      "mid_lat": 21.13,
+      "mid_lon": 79.077
+    },
+    {
+      "name": "Katol Road",
+      "nmc_zone": "Zone 2: Dharampeth",
+      "segments": 8,
+      "total_length_m": 10727.5,
+      "mean_ntl_4_8m": 29.663999557495117,
+      "max_criticality": 0.800000011920929,
+      "mean_canopy_occluded": 0.661,
+      "priority_score": 0.7480000257492065,
+      "est_solar_poles": 318,
+      "mid_lat": 21.184,
+      "mid_lon": 79.033
+    }
+  ],
+  "zone_breakdown": [
+    {
+      "nmc_zone": "Zone 9: Ashi Nagar",
+      "total_segments": 6118,
+      "critical_segments": 186,
+      "high_segments": 1036,
+      "est_solar_poles": 19961,
+      "mean_ntl_4_8m": 352.5191955566406
+    },
+    {
+      "nmc_zone": "Zone 1: Laxmi Nagar",
+      "total_segments": 5528,
+      "critical_segments": 123,
+      "high_segments": 1145,
+      "est_solar_poles": 20661,
+      "mean_ntl_4_8m": 385.9012756347656
+    },
+    {
+      "nmc_zone": "Zone 8: Lakadganj",
+      "total_segments": 3157,
+      "critical_segments": 102,
+      "high_segments": 451,
+      "est_solar_poles": 9808,
+      "mean_ntl_4_8m": 430.5329284667969
+    },
+    {
+      "nmc_zone": "Zone 4: Dhantoli",
+      "total_segments": 569,
+      "critical_segments": 102,
+      "high_segments": 166,
+      "est_solar_poles": 3083,
+      "mean_ntl_4_8m": 401.8118591308594
+    },
+    {
+      "nmc_zone": "Zone 5: Nehru Nagar",
+      "total_segments": 7169,
+      "critical_segments": 91,
+      "high_segments": 1138,
+      "est_solar_poles": 20452,
+      "mean_ntl_4_8m": 391.0072937011719
+    },
+    {
+      "nmc_zone": "Zone 7: Satranjipura",
+      "total_segments": 5023,
+      "critical_segments": 87,
+      "high_segments": 591,
+      "est_solar_poles": 12650,
+      "mean_ntl_4_8m": 420.9797058105469
+    },
+    {
+      "nmc_zone": "Zone 2: Dharampeth",
+      "total_segments": 3955,
+      "critical_segments": 73,
+      "high_segments": 798,
+      "est_solar_poles": 13732,
+      "mean_ntl_4_8m": 341.9691467285156
+    },
+    {
+      "nmc_zone": "Zone 6: Gandhibagh",
+      "total_segments": 994,
+      "critical_segments": 68,
+      "high_segments": 197,
+      "est_solar_poles": 3331,
+      "mean_ntl_4_8m": 569.1365356445312
+    },
+    {
+      "nmc_zone": "Zone 3: Hanuman Nagar",
+      "total_segments": 752,
+      "critical_segments": 49,
+      "high_segments": 172,
+      "est_solar_poles": 2974,
+      "mean_ntl_4_8m": 473.86590576171875
+    },
+    {
+      "nmc_zone": "Zone 10: Mangalwari",
+      "total_segments": 608,
+      "critical_segments": 31,
+      "high_segments": 149,
+      "est_solar_poles": 2132,
+      "mean_ntl_4_8m": 575.9797973632812
+    }
+  ],
+  "outputs": {
+    "dark_streets_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_dark_streets_ranked.csv",
+    "named_streets_csv": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/reports/nagpur_named_streets_ranked.csv",
+    "qfield_gpkg": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_street_audit_qfield.gpkg",
+    "figure_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/18_nagpur_street_criticality_priority.png"
+  }
+}

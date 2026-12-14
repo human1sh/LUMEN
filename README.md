@@ -46,6 +46,8 @@ Positioned as a lightweight EO transfer of physics-guided multi-modal restoratio
 │   ├── infer.py                  # Low-RAM tiled full-scene 24m GeoTIFF + residual/leakage export
 │   ├── export_onnx.py            # FP32 & INT8 ONNX export + CPU latency/fidelity benchmark
 │   ├── road_isolation.py         # Roadway corridor isolation (OSM/vector + optional SAR) & GT verification
+│   ├── stage2_liss4_fusion.py    # Stage 2 (24 m -> 4.8 m) LISS-4 + OSM road + canopy-guarded fusion
+│   ├── street_priority.py        # Graph-theoretic road criticality, named-street ranking & QField .gpkg export
 │   ├── nmc_audit.py              # Nagpur Municipal Corporation ward/zone streetlight & darkspot audit
 │   ├── nmc_liss4.py              # Nagpur 5 m LISS-4 feature & corridor analysis
 │   ├── nmc_safety_trends.py      # Multi-year NTL safety & trend analytics
@@ -58,7 +60,7 @@ Positioned as a lightweight EO transfer of physics-guided multi-modal restoratio
 ├── scripts/
 │   ├── eda.py                    # Standalone raw raster EDA script
 │   └── run_pipeline.py           # Compatibility CLI wrapper delegating to main.py
-├── tests/                        # 25 pytest unit & artifact verification tests
+├── tests/                        # 30 pytest unit & artifact verification tests
 └── outputs/
     ├── figures/                  # Comparison, audit, & roadway isolation PNGs
     ├── geotiffs/                 # QGIS-ready 24m HD-NTL, road-only HD-NTL, NDVI/MNDWI & residuals
@@ -122,6 +124,12 @@ cd outputs/pune/reports && pandoc Summary.md -o pune_Summary.pdf --pdf-engine=xe
 # Run Nagpur roadway illumination isolation (uses cached OSM roads or --roads-vector)
 python main.py road_isolation
 
-# Run unit & artifact verification tests (25 tests)
+# Run Stage 2 (24 m -> 4.8 m) LISS-4 + OSM Road + Canopy-Guarded fusion
+python main.py liss4_fusion
+
+# Rank named dark streets by graph criticality & export QField mobile audit GeoPackage
+python main.py street_priority
+
+# Run unit & artifact verification tests (30 tests)
 make test
 ```

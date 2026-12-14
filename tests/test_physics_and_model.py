@@ -40,7 +40,7 @@ def test_dual_branch_unet_forward_and_flux_anchor(scale: int, hr_size: int) -> N
 
 def test_physics_loss_backward_pass() -> None:
     model = DualBranchPhysicsUNet(in_optical_ch=5, in_ntl_ch=1, base_ch=8, scale=16)
-    criterion = PhysicsGuidedNTLLoss(scale=16, psf_sigma=1.5)
+    criterion = PhysicsGuidedNTLLoss(scale=16, psf_sigma=1.5, w_tail_imbalance=1.5)
 
     opt = torch.rand(2, 5, 64, 64)
     opt[:, 3] = torch.linspace(-0.2, 0.8, 64).view(1, 1, 64).expand(2, 64, 64)
@@ -51,9 +51,10 @@ def test_physics_loss_backward_pass() -> None:
     pred_hr = model(opt, ntl_lr)
     loss, metrics = criterion(pred_hr, ntl_lr, opt, valid)
     assert torch.isfinite(loss)
-    assert {"loss_total", "loss_flux", "rel_flux_blk", "loss_water", "loss_veg", "loss_tv", "loss_prior"} <= set(
+    assert {"loss_total", "loss_flux", "rel_flux_blk", "loss_water", "loss_veg", "loss_tv", "loss_prior", "loss_tail"} <= set(
         metrics.keys()
     )
+    assert metrics["loss_tail"] > 0.0
 
     loss.backward()
     grad_norm = sum(p.grad.abs().sum().item() for p in model.parameters() if p.grad is not None)

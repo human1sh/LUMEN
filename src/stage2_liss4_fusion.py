@@ -107,6 +107,7 @@ def disaggregate_24m_to_4_8m_flux_conserving(
     road_halo: np.ndarray,
     valid_4_8m: np.ndarray,
     *,
+    road_mask: Optional[np.ndarray] = None,
     sub_factor: int = 5,
     water_thresh: float = 0.0,
     veg_thresh: float = 0.45,
@@ -130,12 +131,26 @@ def disaggregate_24m_to_4_8m_flux_conserving(
     tex_norm = np.clip(nir_std / max(tex_scale, 1e-4), 0.0, 1.0)
 
     # Non-emitting surface suppression (SWIR MNDWI from LISS-3 + 4.8 m NDVI from LISS-4)
+    # Canopy-occlusion guard: avenue trees overhanging an OSM road stay weighted (0.65)
+    # so streetlamp flux is not erased along tree-lined corridors (e.g. Civil Lines).
     is_water = valid_4_8m & (mndwi_4_8m > water_thresh)
     is_veg = valid_4_8m & (~is_water) & (ndvi_4_8m > veg_thresh)
-    suppression = np.where(is_water, 1e-3, np.where(is_veg, 0.05, 1.0)).astype(np.float32)
+    if road_mask is not None:
+        canopy_road = is_veg & road_mask
+        non_road_veg = is_veg & (~road_mask)
+        suppression = np.where(
+            is_water,
+            1e-3,
+            np.where(non_road_veg, 0.05, np.where(canopy_road, 0.65, 1.0)),
+        ).astype(np.float32)
+    else:
+        canopy_road = np.zeros_like(is_veg)
+        suppression = np.where(is_water, 1e-3, np.where(is_veg, 0.05, 1.0)).astype(np.float32)
 
     # Structural affinity: road corridors dominate where present; impervious LISS-4 breaks ties
-    impervious = np.clip(1.0 - np.maximum(ndvi_4_8m, 0.0), 0.0, 1.0) * (1.0 - 0.35 * tex_norm)
+    # On canopy-occluded road pixels, preserve road weight via max(impervious, 0.35 * road_halo).
+    base_imp = np.clip(1.0 - np.maximum(ndvi_4_8m, 0.0), 0.0, 1.0) * (1.0 - 0.35 * tex_norm)
+    impervious = np.where(canopy_road, np.maximum(base_imp, 0.35), base_imp)
     raw_weight = np.where(
         valid_4_8m,
         suppression * (0.80 * road_halo + 0.20 * impervious) + 1e-5,
@@ -163,6 +178,7 @@ def disaggregate_24m_to_4_8m_flux_conserving(
         "hd_ntl_4_8m": hd_4_8m,
         "is_water": is_water,
         "is_veg": is_veg,
+        "canopy_occluded_road_px": int(canopy_road.sum()),
         "block_flux_err_pct": round(block_flux_err_pct, 6),
     }
 
@@ -272,6 +288,7 @@ def run_stage2_liss4_fusion(
         n,
         road_halo,
         valid_4_8m,
+        road_mask=road_mask,
         sub_factor=sub_factor,
     )
     hd_4_8m = res["hd_ntl_4_8m"]
@@ -299,7 +316,7 @@ def run_stage2_liss4_fusion(
     # Compute summary metrics
     total_flux = float(hd_4_8m[valid_4_8m].sum()) or 1.0
     road_valid = valid_4_8m & road_mask
-    non_emit = res["is_water"] | res["is_veg"]
+    non_emit = res["is_water"] | (res["is_veg"] & (~road_mask))
     rooftop = valid_4_8m & (~road_mask) & (~non_emit)
 
     road_mean = float(hd_4_8m[road_valid].mean()) if np.any(road_valid) else 0.0
@@ -331,7 +348,11 @@ def run_stage2_liss4_fusion(
     )
     axes[1].axis("off")
     plt.tight_layout()
-    fig_path = fig_dir / f"{slug}_stage2_liss4_4_8m_fusion.png"
+    fig_name = "17_nagpur_stage2_liss4_4_8m_fusion.png"
+    for p in fig_dir.glob("*stage2_liss4_4_8m_fusion.png"):
+        fig_name = p.name
+        break
+    fig_path = fig_dir / fig_name
     plt.savefig(fig_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
@@ -341,6 +362,7 @@ def run_stage2_liss4_fusion(
         "pixel_size_m": round(abs(float(tf_4_8m.a)), 3),
         "road_source": road_source,
         "block_flux_err_pct": res["block_flux_err_pct"],
+        "canopy_occluded_road_px": res["canopy_occluded_road_px"],
         "road_share_pct": round(100.0 * float(hd_4_8m[road_valid].sum()) / total_flux, 2),
         "rooftop_share_pct": round(100.0 * float(hd_4_8m[rooftop].sum()) / total_flux, 2),
         "non_emit_share_pct": round(100.0 * float(hd_4_8m[non_emit].sum()) / total_flux, 2),

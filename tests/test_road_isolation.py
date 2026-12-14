@@ -56,7 +56,7 @@ def test_roadway_isolation_conserves_flux_and_verifies_poles(tmp_path: Path) -> 
     assert res["road_mean_ntl"] > res["rooftop_mean_ntl"]
 
     # Ground-truth pole CSV verification
-    tf = Affine.translation(300000.0, 2340000.0) * Affine.scale(24.0, -24.0)
+    tf = Affine.translation(300000.0, 2340000.0) @ Affine.scale(24.0, -24.0)
     poles_csv = tmp_path / "poles.csv"
     pd.DataFrame(
         {

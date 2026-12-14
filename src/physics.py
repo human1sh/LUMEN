@@ -71,6 +71,7 @@ class PhysicsGuidedNTLLoss(nn.Module):
         w_veg: float = 2.0,
         w_tv_edge: float = 0.15,
         w_prior: float = 0.25,
+        w_tail_imbalance: float = 0.0,
     ) -> None:
         super().__init__()
         self.scale = scale
@@ -81,6 +82,7 @@ class PhysicsGuidedNTLLoss(nn.Module):
         self.w_veg = w_veg
         self.w_tv_edge = w_tv_edge
         self.w_prior = w_prior
+        self.w_tail_imbalance = w_tail_imbalance
         self.forward_op = PSFBlockForwardOperator(scale=scale, psf_sigma=psf_sigma)
 
     def forward(
@@ -128,14 +130,29 @@ class PhysicsGuidedNTLLoss(nn.Module):
         loss_tv = (wx * gx_pred).mean() + (wy * gy_pred).mean()
 
         # 5. Built-up structural prior alignment (anchors urban cores & roads smoothly)
-        if self.w_prior > 0:
+        if self.w_prior > 0 or self.w_tail_imbalance > 0:
             with torch.no_grad():
                 prior_hr = index_weighted_disaggregation_torch(
                     ntl_lr, optical, self.scale, self.ndwi_thresh, self.ndvi_thresh
                 )
+        if self.w_prior > 0:
             loss_prior = F.smooth_l1_loss(log_pred * valid_mask, torch.log1p(prior_hr) * valid_mask)
         else:
             loss_prior = torch.tensor(0.0, device=pred_hr.device)
+
+        # 6. Imbalanced EO tail loss: upweight rare bright arterial hubs & dim built-up pockets
+        if self.w_tail_imbalance > 0:
+            with torch.no_grad():
+                lr_q75 = torch.quantile(ntl_lr.flatten(), 0.75)
+                tail_lr_w = 1.0 + 2.0 * (ntl_lr > lr_q75).float()
+                built_tail = valid_mask * ((ndvi < 0.25) & (ndwi <= self.ndwi_thresh)).float()
+                # Focus on urban dark/moderate pockets vs rare bright arterial corridors
+                hr_tail_w = 1.0 + 2.0 * built_tail
+            lr_err = F.smooth_l1_loss(torch.log1p(pred_lr_blk), torch.log1p(ntl_lr), reduction="none")
+            hr_err = F.smooth_l1_loss(log_pred * valid_mask, torch.log1p(prior_hr) * valid_mask, reduction="none")
+            loss_tail = 0.6 * (tail_lr_w * lr_err).mean() + 0.4 * (hr_tail_w * hr_err).mean()
+        else:
+            loss_tail = torch.tensor(0.0, device=pred_hr.device)
 
         total = (
             self.w_flux * loss_flux
@@ -143,6 +160,7 @@ class PhysicsGuidedNTLLoss(nn.Module):
             + self.w_veg * loss_veg
             + self.w_tv_edge * loss_tv
             + self.w_prior * loss_prior
+            + self.w_tail_imbalance * loss_tail
         )
         metrics = {
             "loss_total": float(total.item()),
@@ -152,5 +170,6 @@ class PhysicsGuidedNTLLoss(nn.Module):
             "loss_veg": float(loss_veg.item()),
             "loss_tv": float(loss_tv.item()),
             "loss_prior": float(loss_prior.item()),
+            "loss_tail": float(loss_tail.item()),
         }
         return total, metrics

@@ -37,14 +37,22 @@ def test_stage2_flux_conservation_and_road_preference() -> None:
 
     road_halo = np.zeros((h_hr, w_hr), dtype=np.float32)
     road_halo[4:7, :12] = 1.0  # road corridor
+    road_mask = road_halo > 0.5
+
+    # Canopy-occluded road segment (tree overhang NDVI=0.65 on road pixels)
+    ndvi[4:7, 15:] = 0.65
+    road_halo[4:7, 15:] = 1.0
+    road_mask[4:7, 15:] = True
 
     out = disaggregate_24m_to_4_8m_flux_conserving(
-        ntl_24m, ndvi, mndwi, nir, road_halo, valid, sub_factor=sub
+        ntl_24m, ndvi, mndwi, nir, road_halo, valid, road_mask=road_mask, sub_factor=sub
     )
     hd = out["hd_ntl_4_8m"]
     assert out["block_flux_err_pct"] < 1e-3
     assert hd[4:7, :12].mean() > hd[0:3, :12].mean()
     assert hd[15:, :12].mean() < hd[4:7, :12].mean()
+    # Canopy-occluded road must retain significantly more flux than adjacent non-road park
+    assert hd[4:7, 15:].mean() > hd[10:13, 15:].mean()
 
 
 def test_rasterize_roads_weighted_4_8m() -> None:

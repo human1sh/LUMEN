@@ -286,7 +286,7 @@ def verify_against_infrastructure_gt(
         if {"lat", "lon"}.issubset(df.columns) and len(df) > 0:
             tf_to_utm = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
             xs, ys = tf_to_utm.transform(df["lon"].to_numpy(), df["lat"].to_numpy())
-            cols, rows = ~transform * (xs, ys)
+            cols, rows = ~transform @ (xs, ys)
             ri = np.round(rows).astype(int)
             ci = np.round(cols).astype(int)
             h, w = hd_ntl.shape
