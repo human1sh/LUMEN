@@ -206,19 +206,6 @@ def train_wald_480m_model(cfg: Dict[str, Any]) -> Dict[str, Any]:
         scale=degrade,
     ).to(device)
 
-    lw = cfg["training"]["loss_weights"]
-    criterion = PhysicsGuidedNTLLoss(
-        scale=degrade,
-        psf_sigma=0.6,
-        ndwi_thresh=float(cfg["physics"]["ndwi_water_thresh"]),
-        ndvi_thresh=float(cfg["physics"]["ndvi_veg_thresh"]),
-        w_flux=float(lw["flux"]),
-        w_water=float(lw["water"]),
-        w_veg=float(lw["veg"]),
-        w_tv_edge=float(lw["tv_edge"]),
-        w_prior=float(lw["prior_align"]),
-    ).to(device)
-
     optimizer = torch.optim.AdamW(model.parameters(), lr=float(wcfg["lr"]), weight_decay=1e-4)
     epochs = int(wcfg["epochs"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)

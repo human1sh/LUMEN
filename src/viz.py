@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -109,7 +110,7 @@ def generate_comparison_figures(cfg: Dict[str, Any]) -> List[str]:
             if c_idx == 0:
                 ax.imshow(img)
             else:
-                im = ax.imshow(img, cmap="inferno", vmin=0.0, vmax=vmax)
+                ax.imshow(img, cmap="inferno", vmin=0.0, vmax=vmax)
             ax.set_xticks([])
             ax.set_yticks([])
             if r_idx == 0:

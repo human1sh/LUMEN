@@ -6,19 +6,19 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import matplotlib
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import rasterio
+import torch
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 from sklearn.metrics import roc_auc_score
-import torch
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
-from src.baselines import bicubic_upsample_ntl, index_weighted_disaggregation
+from src.baselines import bicubic_upsample_ntl
 from src.bhoonidhi import compute_mndwi, extract_isro_optical_bands, scale_isro_optical_sr
 from src.model import DualBranchPhysicsUNet, count_parameters
 from src.physics import PhysicsGuidedNTLLoss
@@ -456,7 +456,6 @@ def train_multicity_model(
     m_imbal, pred_imbal = evaluate_checkpoint_on_nagpur(cfg, best_imbal_path, "LUMEN Imbalance-Aware Multi-City -> Zero-Shot Nagpur")
 
     rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
-    fig_dir = Path(cfg["paths"]["outputs_dir"]) / "figures"
     ablation_df = pd.DataFrame([m_1city, m_imbal])
     ablation_csv = rep_dir / "nagpur_imbalance_ablation.csv"
     ablation_df.to_csv(ablation_csv, index=False)

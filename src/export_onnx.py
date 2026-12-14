@@ -8,8 +8,8 @@ from typing import Any, Dict
 import numpy as np
 import onnx
 import onnxruntime as ort
-from onnxruntime.quantization import QuantType, quantize_dynamic
 import torch
+from onnxruntime.quantization import QuantType, quantize_dynamic
 
 from src.model import DualBranchPhysicsUNet
 

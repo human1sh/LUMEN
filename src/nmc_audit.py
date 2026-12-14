@@ -6,28 +6,28 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
-from pyproj import Transformer
 import rasterio
+import torch
+from pyproj import Transformer
 from rasterio.features import shapes as rasterio_shapes
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 from scipy import ndimage
-from shapely.geometry import Point, shape as shapely_shape
+from shapely.geometry import Point
+from shapely.geometry import shape as shapely_shape
 from shapely.ops import unary_union
-import torch
 
 from src.baselines import bicubic_upsample_ntl, index_weighted_disaggregation
 from src.bhoonidhi import compute_mndwi, scale_isro_optical_sr
 from src.model import DualBranchPhysicsUNet
 from src.preprocessing import compute_spectral_indices
 from src.viz import _make_false_color
-
 
 # Official 10 Administrative Zones of Nagpur Municipal Corporation (NMC)
 # Coordinates represent zone headquarters / locality centroids (WGS84).
@@ -642,7 +642,6 @@ def run_nmc_audit(
     ntl_yearly: Dict[int, np.ndarray] = {}
     viirs_yearly: Dict[int, np.ndarray] = {}
     timeline_rows: List[Dict[str, Any]] = []
-    ntl_source_label = "NASA Black Marble VNP46A4 Collection 002"
 
     if len(bm_years) >= 3:
         print(f"Running pure single-source NASA Black Marble VNP46A4.002 24 m timeline for years {bm_years}...")
@@ -665,7 +664,6 @@ def run_nmc_audit(
             with rasterio.open(yr_tif, "w", **hr_profile) as dst:
                 dst.write(np.where(valid, p_hr, -9999.0).astype(np.float32), 1)
     else:
-        ntl_source_label = "VIIRS Black Marble India Mosaic (2018-2022)"
         ntl_yearly[2022] = hd_2022
         viirs_yearly[2022] = viirs_2022
         mosaic_years = [y for y in (2018, 2019, 2020, 2021) if (t_dir / f"{y}_MosaickData.tif").exists()]
@@ -1088,12 +1086,14 @@ def _plot_timeline_and_zones(
     ax0 = fig.add_subplot(gs[0, 0])
     ax0.imshow(np.log1p(np.where(valid[::step, ::step], ntl_yearly[first_yr][::step, ::step], 0.0)), cmap="inferno", vmin=0.0, vmax=vmax)
     ax0.set_title(f"A. Nagpur 24 m HD-NTL ({first_yr})\nPre-ESCO / Post-JK Solutions Termination", fontsize=9.8, fontweight="bold")
-    ax0.set_xticks([]); ax0.set_yticks([])
+    ax0.set_xticks([])
+    ax0.set_yticks([])
 
     ax1 = fig.add_subplot(gs[0, 1])
     ax1.imshow(np.log1p(np.where(valid[::step, ::step], hd_22[::step, ::step], 0.0)), cmap="inferno", vmin=0.0, vmax=vmax)
     ax1.set_title(f"B. Nagpur 24 m HD-NTL ({latest_yr})\nLatest Annual Black Marble VNP46A4.002", fontsize=9.8, fontweight="bold")
-    ax1.set_xticks([]); ax1.set_yticks([])
+    ax1.set_xticks([])
+    ax1.set_yticks([])
 
     ax2 = fig.add_subplot(gs[0, 2])
     if first_yr != latest_yr:
@@ -1103,7 +1103,8 @@ def _plot_timeline_and_zones(
         cb = plt.colorbar(im, ax=ax2, fraction=0.046, pad=0.03)
         cb.set_label(f"{latest_yr} − {first_yr} NTL", fontsize=8)
         ax2.set_title(f"C. {latest_yr - first_yr + 1}-Year Change Map ({latest_yr} − {first_yr})\nRed = Growth | Blue = Dimming/Decline", fontsize=9.8, fontweight="bold")
-    ax2.set_xticks([]); ax2.set_yticks([])
+    ax2.set_xticks([])
+    ax2.set_yticks([])
 
     # Bottom-left (span 1.5 -> col 0..1): 5-Year Trajectory Chart
     ax3 = fig.add_subplot(gs[1, 0:2])

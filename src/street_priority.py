@@ -6,18 +6,17 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
-import pandas as pd
-from pyproj import Transformer
 import rasterio
+from pyproj import Transformer
 
 from src.nmc_audit import nearest_nmc_zone
 from src.nmc_safety_trends import NAGPUR_OFFICIAL_BLACKSPOTS
 from src.road_isolation import NAGPUR_BBOX, fetch_osm_roads_nagpur
-
 
 HIGHWAY_CLASS_WEIGHT: Dict[str, float] = {
     "motorway": 1.00,

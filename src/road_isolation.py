@@ -1,19 +1,20 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
 import urllib.parse
 import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from pyproj import Transformer
 import rasterio
+from pyproj import Transformer
 from rasterio.features import rasterize
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject

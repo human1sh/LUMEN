@@ -11,7 +11,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-
 BHOONIDHI_BASE_URL = "https://bhoonidhi-api.nrsc.gov.in"
 
 ISRO_COLLECTIONS = {
@@ -151,8 +150,9 @@ class BhoonidhiClient:
         Select the clearest ISRO scene covering `bbox` by screening quicklook thumbnails
         for bright white cloud cover (since Bhoonidhi STAC often omits eo:cloud_cover).
         """
-        from PIL import Image
         import io
+
+        from PIL import Image
 
         best_scene = scenes[0]
         best_score = (1, 1.0)  # (not_full_cover, cloud_frac)

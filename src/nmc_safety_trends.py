@@ -6,18 +6,18 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from pyproj import Transformer
 import rasterio
+from pyproj import Transformer
 from rasterio.transform import Affine
 from scipy import stats
 from shapely.geometry import Point
 
 from src.nmc_audit import NMC_ZONES, compute_gini, nearest_nmc_zone
-
 
 # Verified Nagpur Traffic Police Official Accident Blackspots (within Nagpur LISS-3 AOI)
 # Coordinates geocoded via OpenStreetMap Nominatim (bounded to Nagpur municipal limits).
@@ -522,7 +522,8 @@ def _plot_trend_map(
     cb = plt.colorbar(im, ax=axes[0], fraction=0.046, pad=0.03)
     cb.set_label("OLS Slope β (NTL / yr)", fontsize=8.5)
     axes[0].set_title(f"A. Pixel-Wise Lighting Trend Slope ({yr_lbl})\nRed = Brightening | Blue = Dimming / Loss", fontsize=10, fontweight="bold")
-    axes[0].set_xticks([]); axes[0].set_yticks([])
+    axes[0].set_xticks([])
+    axes[0].set_yticks([])
 
     # Panel B: 5-Class Significance Map on Built-Up Footprint with clear legend
     rgb = np.full((*slope.shape, 3), 0.12, dtype=np.float32)
@@ -543,7 +544,8 @@ def _plot_trend_map(
     ]
     axes[1].legend(handles=legend_handles, loc="lower left", fontsize=7.2, framealpha=0.88, ncol=2)
     axes[1].set_title(f"B. Significant Streetlight Presence Trend ({yr_lbl})\nBuilt-Up Pixels Only (NDVI<0.25, MNDWI<0)", fontsize=10, fontweight="bold")
-    axes[1].set_xticks([]); axes[1].set_yticks([])
+    axes[1].set_xticks([])
+    axes[1].set_yticks([])
 
     # Panel C: Per-Zone % Increasing vs % Decreasing Built-Up Streetlight Presence
     z = spmdi_df.sort_values("declining_builtup_pct", ascending=True)
@@ -616,7 +618,8 @@ def _plot_spmdi_chart(
     cb = plt.colorbar(im, ax=axes[1], fraction=0.046, pad=0.03)
     cb.set_label("SPMDI Score (Higher = Worse)", fontsize=8.5)
     axes[1].set_title("B. Spatial Distribution of Lighting Deficit (Voronoi Zone Proxy)\nBlack Outline = 24 m Built-Up Footprint", fontsize=10, fontweight="bold")
-    axes[1].set_xticks([]); axes[1].set_yticks([])
+    axes[1].set_xticks([])
+    axes[1].set_yticks([])
 
     plt.tight_layout()
     fig.savefig(out_path, bbox_inches="tight")

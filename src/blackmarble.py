@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
-from pathlib import Path
 import time
-from typing import Any, Dict, List, Optional, Tuple
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 import h5py
 import numpy as np
@@ -15,7 +15,6 @@ import rasterio
 from rasterio.transform import from_origin
 
 from src.bhoonidhi import load_dotenv_file
-
 
 CMR_GRANULES_URL = "https://cmr.earthdata.nasa.gov/search/granules.json"
 DEFAULT_H5_DATASET = "HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data Fields/AllAngle_Composite_Snow_Free"
@@ -66,9 +65,9 @@ def search_blackmarble_granules(
     granules: List[Dict[str, str]] = []
     for e in entries:
         hrefs = [
-            l["href"]
-            for l in e.get("links", [])
-            if l.get("href", "").endswith(".h5") and l.get("href", "").startswith("https://")
+            lnk["href"]
+            for lnk in e.get("links", [])
+            if lnk.get("href", "").endswith(".h5") and lnk.get("href", "").startswith("https://")
         ]
         if not hrefs:
             continue

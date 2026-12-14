@@ -5,8 +5,8 @@ from typing import Any, Dict
 
 import numpy as np
 import rasterio
-from rasterio.windows import Window
 import torch
+from rasterio.windows import Window
 
 from src.baselines import bicubic_upsample_ntl
 from src.model import DualBranchPhysicsUNet

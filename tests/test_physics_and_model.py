@@ -4,7 +4,7 @@ import pytest
 import torch
 
 from src.model import DualBranchPhysicsUNet, count_parameters
-from src.physics import PSFBlockForwardOperator, PhysicsGuidedNTLLoss, make_gaussian_kernel2d
+from src.physics import PhysicsGuidedNTLLoss, PSFBlockForwardOperator, make_gaussian_kernel2d
 
 
 def test_psf_forward_operator_conserves_constant_field() -> None:

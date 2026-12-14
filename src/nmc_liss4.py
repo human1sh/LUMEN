@@ -6,18 +6,18 @@ from typing import Any, Dict, List, Tuple
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import rasterio
 from PIL import Image
 from pyproj import Transformer
-import rasterio
 from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 
 from src.bhoonidhi import extract_isro_optical_bands, scale_isro_optical_sr
 from src.preprocessing import compute_spectral_indices
-
 
 NAGPUR_BBOX = (78.9752182, 21.0329736, 79.1988461, 21.2510022)
 
@@ -208,7 +208,8 @@ def run_nagpur_liss4_repurpose(cfg: Dict[str, Any], slug: str = "nagpur") -> Dic
                     if (pxs.max() >= 0 and pxs.min() <= (c1 - c0) and pys.max() >= 0 and pys.min() <= (r1 - r0)):
                         ax.plot(pxs, pys, color="#ff3b30", lw=1.8)
         ax.set_title(z["title"], fontsize=10, fontweight="bold")
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
 
     fig.suptitle(
         "ISRO ResourceSat-2A LISS-4 (5.8 m) Street-Level Engineering Zooms\n"

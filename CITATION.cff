@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use LUMEN in your Earth Observation, physics-informed ML, or urban nightscape workflows, please cite it as below."
+type: software
+title: "LUMEN: Physics-Guided Multi-Modal Fusion for High-Definition Urban Nightscapes"
+authors:
+  - family-names: Bhisikar
+    given-names: Himanshu Abhay
+    orcid: "https://orcid.org/0000-0001-9477-1057"
+repository-code: "https://github.com/human1sh/LUMEN"
+license: MIT
+version: "1.0.0"
+keywords:
+  - Physics-Informed Machine Learning
+  - Earth Observation
+  - Multi-Sensor Fusion
+  - Super-Resolution
+  - Inverse Problems
+  - Radiometric Conservation
+  - ISRO Resourcesat
+  - VIIRS Black Marble
+  - NetworkX
+  - ONNX Runtime

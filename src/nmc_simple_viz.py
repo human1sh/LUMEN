@@ -5,14 +5,15 @@ from typing import Any, Dict, List
 
 import geopandas as gpd
 import matplotlib
+
 matplotlib.use("Agg")
-from matplotlib.patches import Circle, FancyBboxPatch, Patch, Wedge
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import rasterio
+from matplotlib.patches import Circle, FancyBboxPatch, Patch, Wedge
 from PIL import Image
 from pyproj import Transformer
-import rasterio
 from rasterio.warp import Resampling, reproject
 
 from src.nmc_audit import NMC_ZONES
@@ -152,7 +153,8 @@ def _plot_2_trend_map_simple(stack: Dict[str, Any], out_path: Path) -> Path:
         "Red = Got Brighter  |  Blue = Got Darker (Notice the 1.5–6 km Dark Donut)",
         fontsize=10.2, fontweight="bold",
     )
-    axes[0].set_xticks([]); axes[0].set_yticks([])
+    axes[0].set_xticks([])
+    axes[0].set_yticks([])
 
     # Right panel: Zone-wise share getting darker vs brighter
     z = spmdi_df.sort_values("declining_builtup_pct", ascending=True)
@@ -242,7 +244,8 @@ def _plot_3_deficit_score_simple(stack: Dict[str, Any], out_path: Path) -> Path:
         "Red Core Overlaps the 1.5–6 km Dark Donut Ring",
         fontsize=10.2, fontweight="bold",
     )
-    axes[1].set_xticks([]); axes[1].set_yticks([])
+    axes[1].set_xticks([])
+    axes[1].set_yticks([])
 
     plt.tight_layout()
     fig.savefig(out_path, bbox_inches="tight")
@@ -272,7 +275,9 @@ def _plot_4_radial_profile_left_simple(stack: Dict[str, Any], out_path: Path) ->
     for b0, b1 in zip(bins[:-1], bins[1:]):
         ring = built & (dist_km >= b0) & (dist_km < b1)
         if ring.sum() < 20:
-            m18.append(np.nan); m20.append(np.nan); m25.append(np.nan)
+            m18.append(np.nan)
+            m20.append(np.nan)
+            m25.append(np.nan)
         else:
             m18.append(float(ntl[2018][ring].mean()))
             m20.append(float(ntl[2020][ring].mean()))
@@ -494,7 +499,8 @@ def _plot_6_all20_liss4_zooms(cfg: Dict[str, Any], out_path: Path, slug: str = "
             fontweight="bold",
             pad=8,
         )
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
 
     fig.suptitle(
         "All 20 Top-Priority Unlit Neighborhoods Seen at 5-Meter Detail (ISRO ResourceSat-2A LISS-4)\n"
@@ -715,12 +721,9 @@ def _plot_9_sources_and_references(cfg: Dict[str, Any], out_path: Path, slug: st
     rep_dir = Path(cfg["paths"]["outputs_dir"]) / "reports"
     ds_df = pd.read_csv(rep_dir / f"{slug}_darkspot_priorities.csv").sort_values("rank").head(20)
     spmdi_df = pd.read_csv(rep_dir / f"{slug}_spmdi_negligence_index.csv")
-    bs_df = pd.read_csv(rep_dir / f"{slug}_blackspot_lighting_audit.csv")
 
     total_poles = int(ds_df["est_solar_poles_planning"].sum())
     total_ha = float(ds_df["area_ha"].sum())
-    n_bs = int((bs_df["group"] == "Blackspot").sum())
-    n_ct = int((bs_df["group"] == "Control").sum())
     top_zone = spmdi_df.sort_values("spmdi_negligence_index", ascending=False).iloc[0]
 
     fig = plt.figure(figsize=(17.0, 11.5), dpi=180)

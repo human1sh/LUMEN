@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from pyproj import Transformer
 import rasterio
+from pyproj import Transformer
 
 from src.nmc_audit import NMC_ZONES
-
 
 # Nagpur Zero Mile Stone (geographic center of India & Nagpur city core)
 ZERO_MILE_LAT = 21.1498
@@ -87,7 +87,8 @@ def _plot_8year_filmstrip(stack: Dict[str, Any], out_path: Path) -> Path:
             vmax=vmax,
         )
         ax.set_title(f"{yr}\nBuilt-Up Mean: {bmean:.1f}{yoy}", fontsize=9.8, fontweight="bold")
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
 
     cbar_ax = fig.add_axes([0.92, 0.14, 0.014, 0.72])
     cb = fig.colorbar(im, cax=cbar_ax)
@@ -205,7 +206,9 @@ def _plot_radial_profile(stack: Dict[str, Any], out_path: Path) -> Path:
     for b0, b1 in zip(bins[:-1], bins[1:]):
         ring = built & (dist_km >= b0) & (dist_km < b1)
         if ring.sum() < 20:
-            m18.append(np.nan); m20.append(np.nan); m25.append(np.nan)
+            m18.append(np.nan)
+            m20.append(np.nan)
+            m25.append(np.nan)
         else:
             m18.append(float(ntl[2018][ring].mean()))
             m20.append(float(ntl[2020][ring].mean()))
