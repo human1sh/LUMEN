@@ -1,0 +1,22 @@
+{
+  "road_source": "osm_overpass",
+  "sar_used": false,
+  "road_share_pct": 30.67,
+  "rooftop_share_pct": 9.26,
+  "non_emit_share_pct": 18.52,
+  "road_mean_ntl": 439.69,
+  "rooftop_mean_ntl": 438.96,
+  "gt_verification": {
+    "road_pixels": 125858,
+    "road_mean_ntl": 439.69,
+    "non_emit_mean_ntl": 53.13,
+    "road_to_greenwater_contrast": 8.28,
+    "road_lit_recall_pct": 89.28,
+    "lit_threshold_ntl": 16.48,
+    "poles_gt_evaluated": false
+  },
+  "outputs": {
+    "road_hd_ntl_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_road_hd_ntl_24m.tif",
+    "figure_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_roads_gt.png"
+  }
+}

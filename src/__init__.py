@@ -1,3 +1,3 @@
-"""LUMEN: Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes (ISRO Topic 16)."""
+"""LUMEN: Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes."""
 
 __version__ = "0.1.0"

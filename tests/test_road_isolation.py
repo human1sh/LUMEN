@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from rasterio.transform import Affine
 
-from src.topic16_roads import (
+from src.road_isolation import (
     compute_sar_road_likelihood,
     isolate_roadway_illumination,
     lee_speckle_filter,

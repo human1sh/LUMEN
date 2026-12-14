@@ -24,7 +24,6 @@ env/
 
 # Large Geospatial Data & Intermediate Tiles
 data/
-topic17/
 *.tif
 *.gpkg
 *.pdf

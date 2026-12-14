@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lumen-ntl"
 version = "0.1.0"
-description = "Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes (ISRO Topic 16)"
+description = "Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

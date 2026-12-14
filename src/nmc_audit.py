@@ -551,7 +551,7 @@ def run_nmc_audit(
     """
     Execute the complete LUMEN x NMC 2026 Civic Intelligence Audit for Nagpur:
       - Persists 24 m NDVI & MNDWI GeoTIFFs
-      - Runs 5-year (2018-2022) zero-shot 24 m HD-NTL timeline (if topic17 mosaics are present)
+      - Runs 5-year (2018-2022) zero-shot 24 m HD-NTL timeline (if local VIIRS mosaics are present)
       - Generates SNO. 53 Top-20 Solar Streetlight Dark-Spot Priority Register (CSV + QGIS GPKG)
       - Generates SNO. 78-79 10-Zone Illumination Benchmarking Table
       - Generates SNO. 88-90 Wardha Road-Jaitala & SNO. 107-108 Lakes Audit & Stakeholder Figures
@@ -630,7 +630,7 @@ def run_nmc_audit(
 
     # Multi-Year Zero-Shot 24 m HD-NTL Timeline
     # Priority 1: Pure single-source NASA Black Marble Collection 002 (VNP46A4_2018..2025.tif)
-    # Priority 2: Local topic17 India VIIRS mosaics (2018..2022)
+    # Priority 2: Local India VIIRS mosaics (2018..2022)
     bm_dir = root / "data" / "test" / slug / "blackmarble"
     bm_years = sorted(
         int(p.stem.split("_")[1])
@@ -638,7 +638,7 @@ def run_nmc_audit(
         if p.stem.split("_")[1].isdigit()
     ) if bm_dir.exists() else []
 
-    t_dir = timeline_dir or (root / "topic17")
+    t_dir = timeline_dir or (root / "data" / "ntl" / "all_india")
     ntl_yearly: Dict[int, np.ndarray] = {}
     viirs_yearly: Dict[int, np.ndarray] = {}
     timeline_rows: List[Dict[str, Any]] = []

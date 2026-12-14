@@ -1,0 +1,22 @@
+{
+  "stage": "stage2_24m_to_4_8m_liss4_osm_fusion",
+  "grid_shape_4_8m": [
+    5040,
+    4880
+  ],
+  "pixel_size_m": 4.8,
+  "road_source": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/data/test/nagpur/processed/nagpur_osm_roads.gpkg",
+  "block_flux_err_pct": 1.3e-05,
+  "road_share_pct": 22.68,
+  "rooftop_share_pct": 76.34,
+  "non_emit_share_pct": 1.02,
+  "road_mean_ntl": 361.82,
+  "rooftop_mean_ntl": 202.91,
+  "non_emit_mean_ntl": 9.4,
+  "road_to_non_emit_contrast": 38.48,
+  "outputs": {
+    "hd_ntl_4_8m_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_hd_ntl_4_8m.tif",
+    "road_hd_ntl_4_8m_tif": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/geotiffs/nagpur_road_hd_ntl_4_8m.tif",
+    "figure_png": "/home/maverick/Research/8.AI+ML+DS+DL+NN/2_Projects/10_NMC_LUMEN/outputs/figures/nagpur_stage2_liss4_4_8m_fusion.png"
+  }
+}

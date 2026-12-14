@@ -117,14 +117,30 @@ def fetch_osm_roads_nagpur(
         f"out body;>;out skel qt;"
     )
     data = urllib.parse.urlencode({"data": query}).encode("utf-8")
-    req = urllib.request.Request(
+    endpoints = [
         "https://overpass-api.de/api/interpreter",
-        data=data,
-        headers={"User-Agent": "LUMEN-Topic16-NMC/0.1"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout_s + 5) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        "https://lz4.overpass-api.de/api/interpreter",
+    ]
+    payload: Optional[Dict[str, Any]] = None
+    last_exc: Optional[Exception] = None
+    for endpoint in endpoints:
+        try:
+            req = urllib.request.Request(
+                endpoint,
+                data=data,
+                headers={"User-Agent": "LUMEN-RoadIsolation-NMC/0.1"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout_s + 5) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            break
+        except Exception as exc:
+            last_exc = exc
+    if payload is None:
+        assert last_exc is not None
+        raise last_exc
 
     nodes = {
         el["id"]: (el["lon"], el["lat"])
@@ -188,7 +204,7 @@ def isolate_roadway_illumination(
 ) -> Dict[str, Any]:
     """
     Partition 24 m HD-NTL into roadway/thoroughfare illumination vs. non-road built-up
-    and green/water surfaces (Topic 16 Sec 4a). If SAR road likelihood is supplied,
+    and green/water surfaces. If SAR road likelihood is supplied,
     also compute a flux-conserving SAR-weighted roadway refinement.
     """
     ntl = np.maximum(np.asarray(hd_ntl, dtype=np.float32), 0.0)
@@ -245,7 +261,7 @@ def verify_against_infrastructure_gt(
     lit_thresh: float = 16.48,
 ) -> Dict[str, Any]:
     """
-    Verify 24 m HD-NTL against reference infrastructure locations (Topic 16 Sec 7e):
+    Verify 24 m HD-NTL against reference infrastructure locations:
       1. Roadway illumination recall & road-to-green/water contrast ratio.
       2. Optional NMC streetlight pole GIS / lux-meter CSV (lat, lon, optional lux/status).
     """
@@ -293,7 +309,7 @@ def verify_against_infrastructure_gt(
     return report
 
 
-def run_topic16_roads(
+def run_road_isolation(
     cfg: Dict[str, Any],
     *,
     slug: str = "nagpur",
@@ -302,8 +318,8 @@ def run_topic16_roads(
     poles_csv: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Execute the remaining Topic 16 deliverables for Nagpur:
-      1. Optional EOS-04 SAR speckle filtering & road likelihood.
+    Execute roadway illumination isolation & verification for Nagpur:
+      1. Optional SAR speckle filtering & road likelihood.
       2. Roadway & thoroughfare illumination isolation (24 m).
       3. Ground-truth infrastructure verification & diagnostic export.
     """
@@ -342,7 +358,7 @@ def run_topic16_roads(
         try:
             roads_gdf = fetch_osm_roads_nagpur(NAGPUR_BBOX, cache_gpkg)
         except Exception as exc:
-            print(f"[topic16_roads] Overpass fetch unavailable ({exc}); using built-up corridor fallback.")
+            print(f"[road_isolation] Overpass fetch unavailable ({exc}); using built-up corridor fallback.")
             roads_gdf = gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
             road_source = "builtup_gradient_fallback"
 
@@ -399,13 +415,13 @@ def run_topic16_roads(
 
     axes[1].imshow(np.log1p(np.maximum(iso["road_hd_ntl"], 0.0)), cmap="magma")
     axes[1].set_title(
-        f"Topic 16 Roadway-Isolated HD-NTL\n"
+        f"Roadway-Isolated HD-NTL\n"
         f"Road Share: {iso['road_share_pct']}% | Road/Green Contrast: {gt_report['road_to_greenwater_contrast']}x",
         fontweight="bold",
     )
     axes[1].axis("off")
     plt.tight_layout()
-    fig_path = fig_dir / f"{slug}_topic16_roads_sar_gt.png"
+    fig_path = fig_dir / f"{slug}_roads_gt.png"
     plt.savefig(fig_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
@@ -423,7 +439,7 @@ def run_topic16_roads(
             "figure_png": str(fig_path),
         },
     }
-    rep_path = rep_dir / f"{slug}_topic16_roads_summary.json"
+    rep_path = rep_dir / f"{slug}_road_isolation_summary.json"
     rep_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"Topic 16 roadway isolation complete -> {rep_path}")
+    print(f"Roadway isolation complete -> {rep_path}")
     return summary

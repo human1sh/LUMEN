@@ -1,4 +1,4 @@
-# LUMEN — Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes (ISRO Topic 16)
+# LUMEN — Physics-Guided Multi-Modal Fusion for High-Definition Nightscapes
 
 **LUMEN** is a compact, physics-faithful Earth Observation super-resolution pipeline that fuses coarse **VIIRS Black Marble Night-Time Lights** (`VNP46A4`, ~460 m) with **ISRO Bhoonidhi optical imagery** (**Resourcesat-2A LISS-3 BOA**, **24 m**, Green/Red/NIR + SWIR `BAND5`, deriving `NDVI` and SWIR `MNDWI`) across **Delhi NCR and any city or district in India** (`16×` spatial downscaling).
 
@@ -26,37 +26,43 @@ Positioned as a lightweight EO transfer of physics-guided multi-modal restoratio
 │   ├── lumen_unet_isro_24m_fp32.onnx
 │   └── lumen_unet_isro_24m_int8.onnx
 ├── data/
-│   ├── 2022_MosaickData.tif      # Shared all-India VIIRS Black Marble NTL mosaic (reused by all cities)
-│   ├── isro_train/
-│   │   ├── raw/                  # ISRO ResourceSat-2A_LISS3_BOA training scene ZIP & extracted BAND2-5
-│   │   └── processed/            # Aligned 384m VIIRS/optical stacks, split_map, 635 .npz training tiles
-│   └── <city>/
-│       ├── raw/                  # Per-city downloaded ISRO Bhoonidhi ZIP & extracted bands
-│       └── processed/            # Per-city cropped optical bands & aligned VIIRS UTM raster
+│   ├── ntl/                      # Shared all-India VIIRS Black Marble NTL mosaic + per-city Black Marble stacks
+│   ├── train/                    # Multi-city ISRO ResourceSat-2A LISS-3 BOA training scenes (pune, bengaluru, hyderabad)
+│   └── test/nagpur/              # Nagpur test AOI: LISS-3 (24 m), LISS-4 (5 m), Black Marble, & OSM roads GeoPackage
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                 # YAML config loader
 │   ├── bhoonidhi.py              # ISRO Bhoonidhi STAC API auth, quicklook cloud screening, LISS-3/4 & MNDWI
-│   ├── city_pipeline.py          # Any-city/district India inference + per-city GeoTIFFs, figures & reports
+│   ├── blackmarble.py            # NASA Black Marble (VNP46A4/VNP46A3) CMR search & HDF5 ingestion
+│   ├── city_pipeline.py          # Any-city/district India inference + GeoTIFFs, figures & reports
 │   ├── preprocessing.py          # ISRO BOA scaling, NDVI/MNDWI, UTM alignment, leak-free macro-block splits
 │   ├── baselines.py              # Bicubic upsampling + Optical-Index weighted disaggregation
 │   ├── physics.py                # Differentiable PSF+block forward operator & convex leakage physics loss
 │   ├── model.py                  # Compact Dual-Branch Physics-Guided U-Net (222,158 params)
 │   ├── dataset.py                # Leak-free 24m tile dataset & Wald's Protocol (1.536km -> 384m) dataset
 │   ├── train.py                  # Native 24m ISRO LISS-3 BOA training + Wald's Protocol training
+│   ├── train_multicity.py        # Multi-city (Pune/Bengaluru/Hyderabad) training pipeline
 │   ├── evaluate.py               # 4-pillar quantitative benchmark
 │   ├── infer.py                  # Low-RAM tiled full-scene 24m GeoTIFF + residual/leakage export
 │   ├── export_onnx.py            # FP32 & INT8 ONNX export + CPU latency/fidelity benchmark
+│   ├── road_isolation.py         # Roadway corridor isolation (OSM/vector + optional SAR) & GT verification
+│   ├── nmc_audit.py              # Nagpur Municipal Corporation ward/zone streetlight & darkspot audit
+│   ├── nmc_liss4.py              # Nagpur 5 m LISS-4 feature & corridor analysis
+│   ├── nmc_safety_trends.py      # Multi-year NTL safety & trend analytics
+│   ├── nmc_extra_viz.py          # Diagnostic & ward-level visualizations
+│   ├── nmc_simple_viz.py         # Executive/civic presentation figures
 │   └── viz.py                    # Multi-site comparison & diagnostic plots
+├── docs/
+│   ├── feynman_guide/            # 60-page technical walkthrough (LUMEN_Feynman_Guide.pdf)
+│   └── references/               # Problem statement reference PDFs
 ├── scripts/
 │   ├── eda.py                    # Standalone raw raster EDA script
 │   └── run_pipeline.py           # Compatibility CLI wrapper delegating to main.py
-├── tests/                        # 18 pytest unit & artifact verification tests
+├── tests/                        # 25 pytest unit & artifact verification tests
 └── outputs/
-    └── <city>/                   # Uniform layout for delhi_ncr, pune, and every run city:
-        ├── figures/              # comparison & diagnostics PNGs
-        ├── geotiffs/             # QGIS-ready 24m HD-NTL, leakage diff & 384m flux residual
-        └── reports/              # PDF-ready Summary.md, findings.md, metrics.{csv,json}, summary.json
+    ├── figures/                  # Comparison, audit, & roadway isolation PNGs
+    ├── geotiffs/                 # QGIS-ready 24m HD-NTL, road-only HD-NTL, NDVI/MNDWI & residuals
+    └── reports/                  # PDF-ready briefs, findings, metrics.{csv,json}, & summaries
 ```
 
 ---
@@ -113,6 +119,9 @@ python main.py city --place "Hyderabad, India" --liss3-zip data/hyderabad/raw/LI
 # Compile any city's Summary.md to PDF (or use VS Code Markdown Preview -> Export PDF)
 cd outputs/pune/reports && pandoc Summary.md -o pune_Summary.pdf --pdf-engine=xelatex
 
-# Run unit & artifact verification tests (18 tests)
+# Run Nagpur roadway illumination isolation (uses cached OSM roads or --roads-vector)
+python main.py road_isolation
+
+# Run unit & artifact verification tests (25 tests)
 make test
 ```

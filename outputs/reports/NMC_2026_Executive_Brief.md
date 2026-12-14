@@ -1,7 +1,7 @@
 ---
 title: "LUMEN × NMC 2026: Zero-Shot 24 m Night-Lights & Solar Streetlight Priority Audit for Nagpur"
 subtitle: "Indigenous ISRO ResourceSat-2A (LISS-3 + LISS-4) & NASA Black Marble VNP46A4.002 (2018–2025) Technical Brief"
-author: "LUMEN Earth Observation Analytics (ISRO Topic 16 · Zero-Shot Transfer)"
+author: "LUMEN Earth Observation Analytics (Zero-Shot Transfer)"
 date: "November 2026"
 geometry: "margin=0.72in"
 fontsize: 10pt
