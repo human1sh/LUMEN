@@ -1,0 +1,39 @@
+{
+  "blackspot_vs_control_2025_ntl": {
+    "n_blackspots": 10,
+    "n_controls": 9,
+    "blackspot_mean_ntl_2025": 681.78,
+    "blackspot_median_ntl_2025": 661.6,
+    "control_mean_ntl_2025": 1175.98,
+    "control_median_ntl_2025": 966.91,
+    "diff_mean_bs_minus_ctrl": -494.2,
+    "pct_dimmer_median": 31.6,
+    "pct_dimmer_mean": 42.0,
+    "perm_p_one_sided_lt": 0.0097,
+    "perm_p_two_sided": 0.0166,
+    "mannwhitney_u": 14.0,
+    "mannwhitney_p_one_sided_lt": 0.0064,
+    "cliffs_delta": -0.6889
+  },
+  "darkening_2018_2025_fisher": {
+    "blackspot_darkening_count": 4,
+    "blackspot_total": 10,
+    "control_darkening_count": 0,
+    "control_total": 9,
+    "fisher_p_one_sided_gt": 0.0542,
+    "blackspot_median_pct_change": 3.2,
+    "control_median_pct_change": 15.3
+  },
+  "cpu_unit_economics_stage1_24m": {
+    "tile_size_px": 256,
+    "tile_gsd_m": 24,
+    "tile_area_km2": 37.75,
+    "pytorch_fp32_ms_per_tile": 48.11,
+    "onnx_fp32_ms_per_tile": 30.38,
+    "onnx_fp32_speedup_vs_pytorch": 1.58,
+    "onnx_fp32_tiles_per_sec": 32.9,
+    "onnx_fp32_km2_per_sec": 1242.6,
+    "nagpur_227km2_tiles_est": 7,
+    "nagpur_227km2_onnx_sec": 0.18
+  }
+}

@@ -62,6 +62,8 @@ Evaluated on **86 held-out `24 m` ISRO test tiles** (24 spatially disjoint `12.2
 | **Optical-Index Disaggregation** | **0.0005%** | -0.0005% | 80.5% | 52.6% | 11.21× | **0.936** | 44.87 | 19.58 | 0.539 |
 | **LUMEN Physics-Guided U-Net** | **0.34%** | **-0.286%** | **92.4%** | **53.8%** | **12.75×** | 0.829 | **17.57** | **26.86** | **0.839** |
 
+> **Built-Up AUC Pareto tradeoff:** Optical-Index Disaggregation scores higher on raw Built-Up AUC (`0.936`) because it collapses luminance directly onto land spectral indices, whereas `LUMEN` dominates **Wald PSNR (`26.86 vs 19.58 dB`), SSIM (`0.839 vs 0.539`), water suppression (`92.4% vs 80.5%`), and urban contrast (`12.75×`)**. Multi-city imbalance-aware fine-tuning lifts zero-shot Nagpur Built-Up AUC from `0.719 → 0.899`.
+
 ### Zero-Shot Out-of-Distribution Transfer (Unseen Cities)
 
 | Target City (Zero-Shot) | Model Variant | Flux Err (%) ↓ | Water Leakage ↓ (`MNDWI>0`) | Built-Up Mean NTL ↑ | Urban Contrast ↑ | Built-Up AUC ↑ |
@@ -80,6 +82,11 @@ Evaluated on **86 held-out `24 m` ISRO test tiles** (24 spatially disjoint `12.2
 - **Graph-Theoretic Street Criticality & QField Work Orders (`33,873` segments · `218` named corridors):**
   - NetworkX shortest-path betweenness centrality + junction connectivity + road class + proximity to 10 Nagpur Traffic Police accident blackspots.
   - Flagged **`912` Critical** + **`5,843` High** segments (`6,755` exported to [nagpur_street_audit_qfield.gpkg](outputs/geotiffs/nagpur_street_audit_qfield.gpkg), `42,696` est. solar poles at `30 m` spacing) and `869` canopy-occluded corridors (`>= 30%` overhang).
+- **Non-Circular Blackspot Lighting Validation (`scripts/polish_lumen_stats.py`):** Testing independent 2025 `24 m` HD-NTL radiance (`500 m` buffers, zero criticality leakage) across **10 Nagpur Traffic Police Blackspots vs 9 Well-Lit Control Junctions**:
+  - Blackspots are **`31.6%` dimmer (median `661.6` vs `966.9`)** and **`42.0%` dimmer (mean `681.8` vs `1,176.0`)** — **Cliff's δ = `-0.689`** (large effect), **Mann–Whitney U = `14.0` (`p = 0.0064`)**, **20k permutation test `p = 0.0097`** (one-sided) / **`p = 0.0166`** (two-sided).
+  - **2018–2025 Darkening (`Dimmed / Unremediated`):** **`4/10` blackspots vs `0/9` controls** (Fisher exact `p = 0.0542`; median change `+3.2%` vs `+15.3%`).
+
+![Blackspot Permutation Test & CPU Economics](outputs/figures/19_lumen_blackspot_permutation_and_economics.png)
 
 | Stage 1 (`24 m`) Comparison | Stage 2 (`4.8 m`) LISS-4 + OSM Fusion | Graph Criticality & QField Street Targets |
 | :---: | :---: | :---: |
@@ -93,7 +100,9 @@ Evaluated on **86 held-out `24 m` ISRO test tiles** (24 spatially disjoint `12.2
 |---|---:|---:|---:|---:|---:|
 | **PyTorch CPU (FP32)** | 48.11 ms | 1.00× | 926.6 KB | — | — |
 | **ONNX Runtime CPU (FP32)** | **30.38 ms** | **1.58×** | 883.7 KB | `2.5e-4` | **0.000%** |
-| **ONNX Runtime CPU (Dynamic INT8)** | 48.98 ms | 0.98× | **290.2 KB (3.2× smaller)** | `10.63` | 0.028% |
+
+> **Deployment guardrail:** Dynamic INT8 (`290.2 KB`, `48.98 ms`, `10.63` MAD) is excluded from production serving because dynamic quantization is slower and higher-drift than FP32 on CPU.  
+> **Unit Economics (`37.75 km²/tile` @ `24 m`):** `ONNX FP32` sustains **`32.9 tiles/s` (`1,242.6 km²/s`)** — auditing all of Nagpur (`~227 km²`) in **`~0.18 s`** on a single laptop CPU.
 
 ---
 
