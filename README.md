@@ -161,3 +161,10 @@ python main.py city --place "Pune, India" --sensor liss3
 # Run Nagpur roadway isolation, Stage 2 (24 m -> 4.8 m) fusion & graph-criticality QField export
 python main.py road_isolation liss4_fusion street_priority
 ```
+
+---
+
+## What a Hiring Team Can Reuse Tomorrow
+- **Compact Model & Civic Export:** `222K`-param `DualBranchPhysicsUNet` (ONNX FP32/INT8), exact `5×5` block flux-conserving Stage 2 (`0.000013%` err), and `NetworkX` criticality → QField work-order export.
+- **Plug-and-Play Field Validation:** `scripts/validate_field_lux.py` (pre-registered Spearman rank-correlation + 1000× bootstrap CI; supports `--synthetic-demo --seed 7`). *Note: `0.899` Nagpur score measures agreement with optical built-up indices, not independent radiometric accuracy.*
+- **Uncertainty & Stability Audit (`scripts/audit_extrapolation_uncertainty.py` → `outputs/reports/extrapolation_uncertainty_audit.json`):** `384 m` flux residual (`n=3,797` valid cells): `p50=0.181`, `p90=0.876`, `p99=2.371`; 8-year (`2018–2025`) `24 m` temporal variability (`909,526` lit px): `CV p50=0.172`, `p90=0.377`, only **`3.24%`** high-volatility (`CV > 0.5`).

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "data_mode": "REAL_DERIVED_RASTER_DIAGNOSTICS",
+  "flux_residual_384m": {
+    "n_valid_cells": 3797,
+    "abs_p50": 0.1807,
+    "abs_p90": 0.8762,
+    "abs_p99": 2.3705,
+    "abs_max": 5.8405
+  },
+  "temporal_8yr_24m_ntl_variability": {
+    "years": [
+      2018,
+      2025
+    ],
+    "n_valid_pixels": 983808,
+    "n_lit_pixels_gt5": 909526,
+    "std_p50": 5.327,
+    "std_p90": 71.792,
+    "std_p99": 420.879,
+    "cv_lit_p50": 0.172,
+    "cv_lit_p90": 0.377,
+    "high_volatility_frac_cv_gt0p5": 0.0324
+  },
+  "caveat": "Quantifies internal flux-conservation residual and multi-year stability; not independent ground illuminance error."
+}
